@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" class="lock"><head><meta charset="utf-8"><title>APIShield</title>
+<meta name="claude:search" content="APIShield is an API security analysis workbench. Each section takes your input (OpenAPI specs, auth settings, roles, traffic logs, dependencies, packages, code, assets), analyzes it in the browser, and shows a section-specific rotatable 3D diagram with findings, a pie chart and a bar graph. Includes a device detector that maps devices from a pasted network list. Each section has its own colour and 3D scene. Dark cyber theme.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#050a16;--pn:#0a1329;--pn2:#0e1b38;--ln:#1a2d54;--ln2:#26407a;--t:#e3ecff;--m:#8095bf;--cy:#2ad4ff;--pu:#8b5cf6;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--t);font:14px/1.5 "IBM Plex Sans",system-ui,sans-serif;background:radial-gradient(900px 520px at 85% -10%,#16296088,transparent 70%),linear-gradient(#ffffff05 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,#ffffff05 1px,transparent 1px) 0 0/34px 34px,var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+#app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+nav{background:#060d1f;border-right:1px solid var(--ln);padding:16px 10px 24px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:2px 8px 14px;border-bottom:1px solid var(--ln);margin-bottom:6px}.brand b{font-size:17px;font-weight:600;display:block;line-height:1.2}.brand small{color:var(--m);font-size:12px}
+.gl{color:#5f75a6;font-size:12px;padding:14px 10px 4px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-left:2px solid transparent;color:var(--m);padding:7px 10px;border-radius:0 6px 6px 0;cursor:pointer;font:inherit}
+nav button i{width:7px;height:7px;border-radius:50%;background:#2c4070;flex:none}nav button i.d{background:#2ee59d;box-shadow:0 0 8px #2ee59d}
+nav button:hover{background:#0d1a38;color:var(--t)}nav button.on{background:linear-gradient(90deg,#123670,#0a1630);color:#fff;border-left-color:var(--cy)}
+.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bd{font:11px var(--mono);padding:0 6px;border-radius:99px;background:#16284f;color:var(--m)}.bd:empty{display:none}.bd.h{background:#4a1626;color:#ff8da0}
+.tb{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:12px;padding:11px 24px;background:#050a16ee;backdrop-filter:blur(10px);border-bottom:1px solid var(--ln);font-size:13px;color:var(--m)}
+#bc em{font-style:normal;margin:0 8px;color:#41558a}#bc b{color:var(--t);font-weight:500}.sp{flex:1}
+.pill{display:flex;gap:8px;align-items:center;border:1px solid #1d5b4a;background:#07201f;color:#7df0c1;border-radius:99px;padding:2px 12px;font-size:12px}.pill i{width:6px;height:6px;border-radius:50%;background:#2ee59d;box-shadow:0 0 8px #2ee59d}
+.clk{font:12px var(--mono);color:var(--m)}
+main{padding:22px 24px 56px;max-width:1560px}
+h2{margin:0 0 4px;font-size:26px;font-weight:600;letter-spacing:-.01em}.sub{color:var(--m);margin:0 0 14px;max-width:80ch}.pt .sub{margin-bottom:6px}
+.pn{background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ln);font-size:13px}.hd b{font-weight:600}.mu{color:var(--m);font-size:12px}.pb{padding:14px}
+.steps{display:flex;list-style:none;margin:16px 0;padding:0;gap:8px}
+.steps li{flex:1;display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--ln);border-radius:8px;background:#08112a;color:var(--m)}
+.steps i{font:500 12px var(--mono);font-style:normal;width:26px;height:26px;border-radius:50%;border:1px solid var(--ln2);display:grid;place-items:center;flex:none}
+.steps b{display:block;font-weight:500;color:var(--t)}.steps span{font-size:12px}
+.steps li.on{border-color:var(--cy);background:#0b2247}.steps li.on i{background:var(--cy);color:#04101f;border-color:var(--cy)}.steps li.ok{border-color:#1d5b4a}.steps li.ok i{background:#0f3a30;color:#2ee59d;border-color:#1d5b4a}
+label{display:block;color:var(--m);font-size:12px;margin:8px 0 4px}
+textarea,input,select{width:100%;background:#060d20;border:1px solid var(--ln);color:#c6ecff;border-radius:6px;padding:9px 11px;font:inherit;caret-color:var(--cy)}
+textarea{font:12.5px/1.6 var(--mono);min-height:150px;resize:vertical}textarea::placeholder{color:#3d5588}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.mt{margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.b{background:linear-gradient(180deg,#1aa6d6,#0d7aa6);color:#fff;border:1px solid #38d0ff66;border-radius:6px;padding:8px 18px;cursor:pointer;font:inherit;font-weight:500}.b:hover{filter:brightness(1.12)}.b.s{background:#0d1b3b;border-color:var(--ln2);color:var(--t)}
+.msg{padding:9px 12px;border-radius:6px;margin-top:12px;background:#3a0e1c;border:1px solid #ff4d6a}
+.kp{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:12px;margin-bottom:12px}
+.k{padding:14px 16px;border:1px solid var(--ln);border-top:2px solid var(--c);border-radius:10px;background:linear-gradient(135deg,#1b1760aa,#0a1329 55%,#35122eaa)}
+.k b{display:block;font:600 32px/1.1 var(--mono)}.k span{color:var(--m);font-size:12px}.k small{display:block;color:#5f75a6;font-size:11px;line-height:1.35;margin-top:2px}
+.k.g{display:flex;gap:14px;align-items:center}
+.gauge{width:78px;height:78px;flex:none;border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*1%),#16264a 0);display:grid;place-items:center}
+.gauge::before{content:attr(data-v);width:60px;height:60px;border-radius:50%;background:var(--pn);display:grid;place-items:center;font:600 19px var(--mono)}
+.wk{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.vz{position:relative;height:470px;background:radial-gradient(circle at 50% 50%,#10265a 0,#050a16 78%),linear-gradient(#2a64ff14 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#2a64ff14 1px,transparent 1px) 0 0/28px 28px}
+.vz::before,.vz::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--cy);opacity:.7;pointer-events:none}.vz::before{top:10px;left:10px;border-right:0;border-bottom:0}.vz::after{bottom:10px;right:10px;border-left:0;border-top:0}
+#c3{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}.hud{position:absolute;left:40px;bottom:12px;font:11px var(--mono);color:var(--m);max-width:75%;pointer-events:none}
+.chs{display:flex;gap:6px;flex-wrap:wrap}.ch{background:none;border:1px solid var(--ln);color:var(--m);border-radius:99px;padding:1px 10px;font:inherit;font-size:12px;cursor:pointer}.ch.on{color:#fff;border-color:var(--cy);background:#0f2a52}
+.fl{height:430px;overflow:auto}.fl textarea{width:calc(100% - 28px);margin:14px}.fr{display:flex;gap:12px;padding:9px 14px;border-bottom:1px solid #12234a;align-items:flex-start}.fr:hover{background:#0c1a3a}
+.sv{flex:none;min-width:64px;text-align:center;font:500 11px var(--mono);padding:2px 6px;border-radius:4px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+canvas{width:100%;display:block}#cp{height:190px}
+.hm{display:grid;grid-template-columns:minmax(120px,1.8fr) repeat(3,1fr);gap:4px;font-size:12px;align-items:center}.hm b{font-weight:500;color:var(--m);text-align:center}.hl{color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm i{font:500 12px var(--mono);font-style:normal;text-align:center;border-radius:4px;padding:5px 0;color:#fff;background:color-mix(in srgb,var(--c) calc(var(--a)*100%),#0c1730)}.hm i.na{background:#0b1429;color:#3d5080}
+.lg{font:12px/1.8 var(--mono);color:#9fb3dc;padding:12px 14px;max-height:230px;overflow:auto;white-space:pre-wrap}.lg span{color:var(--cy)}
+.em{display:flex;gap:22px;align-items:center;padding:30px}.em b{font-size:16px;font-weight:600}.em .sub{margin:4px 0 0}
+.rd{width:100px;height:100px;flex:none;border-radius:50%;border:1px solid var(--ln2);background:conic-gradient(from 0deg,#2ad4ff66,transparent 28%),radial-gradient(circle,transparent 30%,#2a64ff22 31%,transparent 33%,transparent 62%,#2a64ff22 63%,transparent 65%);animation:sw 3.2s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.rd{animation:none}}
+@media(max-width:1180px){.wk{grid-template-columns:1fr}.kp{grid-template-columns:repeat(2,1fr)}.k.g{grid-column:1/-1}.fl{height:auto;max-height:420px}}
+@media(max-width:860px){#app{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--ln)}.brand{border:0;margin:0;padding:4px 10px;flex:none}.brand small,.gl{display:none}.gr{display:flex;flex:none}nav button{width:auto;white-space:nowrap;border-left:0;border-bottom:2px solid transparent;border-radius:6px 6px 0 0}nav button.on{border-bottom-color:var(--cy)}.tb{padding:10px 14px}main{padding:16px 12px 40px}.steps{flex-direction:column}.vz{height:360px}.pill{display:none}.em{flex-direction:column;align-items:flex-start;padding:20px}}
+@media print{nav,.tb{display:none}#app{display:block}body{background:#fff;color:#000}}
+
+.pt h2{border-left:3px solid var(--cy);padding-left:12px}
+.b{background:linear-gradient(180deg,color-mix(in srgb,var(--cy) 88%,#fff),color-mix(in srgb,var(--cy) 55%,#000));border-color:color-mix(in srgb,var(--cy) 60%,transparent);color:#02101c;font-weight:600}.b.s{background:#0d1b3b;border-color:var(--ln2);color:var(--t);font-weight:500}
+nav button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--cy) 26%,#06112a),#0a1630)}
+.k{background:linear-gradient(135deg,color-mix(in srgb,var(--cy) 20%,#0a1329),#0a1329 55%,#30122acc)}
+.hd{background:linear-gradient(90deg,color-mix(in srgb,var(--cy) 10%,transparent),transparent)}
+.vz{background-color:#050a16;background-image:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cy) 18%,transparent) 0,transparent 75%)}
+.vz[data-bg=grid]{background-image:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cy) 18%,transparent) 0,transparent 75%),linear-gradient(color-mix(in srgb,var(--cy) 10%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--cy) 10%,transparent) 1px,transparent 1px);background-size:auto,28px 28px,28px 28px}
+.vz[data-bg=dots]{background-image:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cy) 18%,transparent) 0,transparent 75%),radial-gradient(color-mix(in srgb,var(--cy) 35%,transparent) 1px,transparent 1.6px);background-size:auto,20px 20px}
+.vz[data-bg=scan]{background-image:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cy) 18%,transparent) 0,transparent 75%),repeating-linear-gradient(0deg,color-mix(in srgb,var(--cy) 9%,transparent) 0 1px,transparent 1px 5px);background-size:auto}
+.vz[data-bg=hex]{background-image:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cy) 18%,transparent) 0,transparent 75%),repeating-linear-gradient(60deg,color-mix(in srgb,var(--cy) 9%,transparent) 0 1px,transparent 1px 30px),repeating-linear-gradient(-60deg,color-mix(in srgb,var(--cy) 9%,transparent) 0 1px,transparent 1px 30px);background-size:auto}
+.wk.v2{grid-template-columns:1fr}.wk.v2 .vz{height:540px}.wk.v2 .fl{height:auto;max-height:none;columns:2 380px;column-gap:0}.wk.v2 .fr{break-inside:avoid}
+.wk.v3{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.wk.v3>section:first-child{order:2}
+.me{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--ln)}.me div{background:var(--pn);padding:10px 14px}.me b{display:block;font:500 13px var(--mono);word-break:break-word;margin-top:2px}.me span{font-size:12px;color:var(--m)}
+.pill.off{border-color:#7a2236;background:#2a0b14;color:#ff8da0}.pill.off i{background:#ff4d6a;box-shadow:0 0 8px #ff4d6a}
+code{font-family:var(--mono);color:var(--cy)}
+@media(max-width:1180px){.wk.v3>section:first-child{order:0}.wk.v2 .fl{columns:1}}
+@media(max-width:860px){#np{display:flex!important}.wk.v2 .vz{height:380px}}
+
+.pt{position:relative;padding:24px 26px;border:1px solid var(--ln);border-radius:12px;background:radial-gradient(640px 170px at 0 0,color-mix(in srgb,var(--cy) 24%,transparent),transparent 70%),linear-gradient(180deg,var(--pn2),var(--pn));margin-bottom:14px;overflow:hidden}
+.pt::after{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border:1px solid color-mix(in srgb,var(--cy) 35%,transparent);border-radius:50%;box-shadow:0 0 0 26px color-mix(in srgb,var(--cy) 6%,transparent),0 0 0 52px color-mix(in srgb,var(--cy) 3%,transparent)}
+.pt h2{border:0;padding:0;font-size:30px}.pt .sub{margin:0}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:6px}.why div{border:1px solid var(--ln);border-top:2px solid var(--cy);border-radius:10px;padding:12px 14px;background:#08112acc}.why b{font-size:12px;color:var(--cy);font-weight:600}.why p{margin:4px 0 0;font-size:13px}
+.pn{box-shadow:0 14px 34px -22px color-mix(in srgb,var(--cy) 55%,#000)}.vz{box-shadow:inset 0 0 70px color-mix(in srgb,var(--cy) 12%,transparent)}
+.fr{cursor:pointer}.fr:focus-visible{outline:2px solid var(--cy);outline-offset:-2px}#c3{cursor:crosshair}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:#070e22;border-left:1px solid var(--cy);box-shadow:-24px 0 60px #000b;z-index:20;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 24px;overflow:auto;transform:translateX(105%);transition:transform .25s}.dr.open{transform:none}
+.dr h3{margin:12px 0 4px;font-size:17px;line-height:1.35}.dr h4{margin:18px 0 4px;font-size:12px;color:var(--m);font-weight:600}.dr p{margin:0}.dr .x{float:right}
+.zb{display:grid;grid-template-columns:120px 1fr 28px;gap:10px;align-items:center;font-size:12px;margin:8px 0}.zb i{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--cy),color-mix(in srgb,var(--cy) 35%,#000))}.zb b{font:500 12px var(--mono);text-align:right}
+@media(prefers-reduced-motion:reduce){.dr{transition:none}}
+@media(max-width:860px){.pt{padding:18px}.pt h2{font-size:24px}}
+.tw{overflow:auto;max-height:460px}
+table.dt{width:100%;border-collapse:collapse;font-size:12.5px}
+table.dt th{position:sticky;top:0;z-index:1;text-align:left;font-weight:500;color:var(--m);padding:9px 14px;border-bottom:1px solid var(--ln2);background:#0b1630;white-space:nowrap}
+table.dt td{padding:8px 14px;border-bottom:1px solid #12234a;vertical-align:top;word-break:break-word}
+table.dt tbody tr:hover td{background:#0c1a3a}
+table.dt td:first-child{color:#fff}
+.ff{min-width:0}.ff select,.ff input{margin:0}
+.note{margin:12px 0 0;padding:9px 12px;border:1px solid var(--ln2);border-left:3px solid var(--cy);border-radius:6px;background:#08112a;color:var(--m);font-size:12.5px}
+.ld{display:inline-block;width:12px;height:12px;border:2px solid #02101c;border-top-color:transparent;border-radius:50%;animation:sw .8s linear infinite;vertical-align:-2px;margin-right:8px}
+.b:disabled{opacity:.7;cursor:wait}
+@media(prefers-reduced-motion:reduce){.ld{animation:none}}
+
+/* ===== APIShield authentication layer ===== */
+html.lock #app{visibility:hidden;height:100vh;overflow:hidden}
+html.lock body{overflow:hidden}
+html:not(.lock) #au{display:none}
+#au{position:fixed;inset:0;z-index:50;overflow:auto;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(900px 520px at 85% -10%,#16296099,transparent 70%),radial-gradient(640px 420px at 0 100%,#0b3b5a55,transparent 70%),linear-gradient(#2ad4ff0a 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,#2ad4ff0a 1px,transparent 1px) 0 0/34px 34px,var(--bg)}
+#au[data-r="0"] .ac{visibility:hidden}
+.aw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:56px;align-items:center;width:100%;max-width:980px;margin:auto}
+.ah .lg{display:flex;align-items:center;gap:12px}.ah .lg svg{filter:drop-shadow(0 0 14px #2ad4ffaa)}.ah .lg b{font-size:26px;font-weight:600;letter-spacing:-.01em}
+.ah h2{font-size:34px;line-height:1.2;margin:28px 0 10px}.ah h2 span{color:var(--cy)}
+.ah p{color:var(--m);max-width:44ch;margin:0 0 22px}
+.ah ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ah li{display:flex;gap:12px;align-items:center;color:#b9c9ee}.ah li i{width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy);flex:none}
+.ac{position:relative;padding:28px;border:1px solid var(--ln2);border-radius:14px;background:linear-gradient(180deg,var(--pn2),var(--pn));box-shadow:0 0 0 1px #2ad4ff14,0 24px 60px -24px #000,0 0 60px -22px var(--cy)}
+.ac::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--cy),transparent)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--ln);border-radius:9px;background:#060d20;margin-bottom:20px}
+.tabs button{background:none;border:0;color:var(--m);padding:8px;border-radius:6px;cursor:pointer;font:inherit;font-weight:500}
+.tabs button.on{background:linear-gradient(180deg,#123670,#0a1b3d);color:#fff;box-shadow:inset 0 0 0 1px var(--cy)}
+.ac h1{font-size:22px;margin:0 0 4px;font-weight:600}.ac .sb{color:var(--m);margin:0 0 14px;font-size:13px}
+.fd{margin-bottom:10px}.fd label{margin:0 0 4px}.fd input[aria-invalid=true]{border-color:#ff4d6a}
+.er{display:block;color:#ff8da0;font-size:12px;margin-top:3px}.er:empty{display:none}
+.pwr{position:relative}.pwr input{padding-right:64px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--cy);cursor:pointer;font:12px var(--mono);padding:6px 8px}
+.sm{height:5px;border-radius:3px;background:#12234a;margin-top:6px;overflow:hidden}.sm i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.ck{display:flex;gap:8px;align-items:flex-start;color:var(--t);margin:6px 0;font-size:13px}.ck input{width:auto;margin-top:3px;accent-color:var(--cy)}
+.ar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 14px}.ar .ck{margin:0}
+.lk{background:none;border:0;padding:0;color:var(--cy);cursor:pointer;font:inherit}.lk:hover{text-decoration:underline}
+.ac .b{width:100%;padding:11px 18px;margin-top:6px;box-shadow:0 0 22px -6px var(--cy)}
+.sw{text-align:center;color:var(--m);margin:16px 0 0;font-size:13px}
+#am{margin:0 0 12px;padding:9px 12px;border-radius:6px;font-size:13px;border:1px solid #ff4d6a;background:#3a0e1c}#am.ok{border-color:#1d5b4a;background:#07201f;color:#7df0c1}#am:empty{display:none}
+.tc{font-size:12px;color:var(--m);margin:0 0 6px 24px}.tc p{margin:6px 0}
+@media(max-width:900px){.aw{grid-template-columns:minmax(0,440px);justify-content:center;gap:24px}.ah h2,.ah p,.ah ul{display:none}.ah .lg{justify-content:center}}
+@media(max-width:480px){.ac{padding:20px}}
+@media(prefers-reduced-motion:reduce){.sm i{transition:none}}
+@media print{#au{display:none}html.lock #app{visibility:visible}}
+</style></head><body>
+<div id="au" data-r="0" role="dialog" aria-modal="true" aria-label="APIShield sign in"><div class="aw"><div class="ah"><div class="lg"><svg width="40" height="45" viewBox="0 0 30 34" fill="none" aria-hidden="true"><path d="M15 2 3 7v9c0 8 5 13 12 16 7-3 12-8 12-16V7z" stroke="#2ad4ff" stroke-width="1.8" fill="#0b2247"/><path d="m9.5 17 4 4 7-8" stroke="#2ee59d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>APIShield</b></div><h2>Secure every API <span>before attackers find it.</span></h2><p>Sign in to your API security console to analyse specs, authentication, roles, traffic, dependencies and more.</p><ul><li><i></i>Analysis runs in your browser</li><li><i></i>Findings ranked by severity, with fixes</li><li><i></i>Interactive 3D maps of your API surface</li></ul></div><div class="ac" id="ac"></div></div></div>
+
+<div id="app"><nav id="nav"><div class="brand"><svg width="30" height="34" viewBox="0 0 30 34" fill="none" aria-hidden="true"><path d="M15 2 3 7v9c0 8 5 13 12 16 7-3 12-8 12-16V7z" stroke="#2ad4ff" stroke-width="1.8" fill="#0b2247"/><path d="m9.5 17 4 4 7-8" stroke="#2ee59d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>APIShield</b><small>API security console</small></div></div></nav>
+<div class="mc"><header class="tb"><div id="bc"></div><div class="sp"></div><div class="pill" id="np"></div><div class="pill"><i></i>Browser-only analysis</div><span class="clk" id="who"></span><button class="b s" id="lo" type="button" style="padding:3px 12px;font-size:12px">Log out</button><div class="clk" id="clk"></div></header><main id="main"></main></div><aside id="dr" class="dr"></aside></div>
+<script>
+
+const $=s=>document.querySelector(s),K='apishield.v2';
+let RES={};try{RES=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(RES))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SC={High:'#ff4d6a',Medium:'#ffa63d',Low:'#8197c4',Pass:'#2ee59d',Info:'#22e6ff'},CC=['#22e6ff','#a66bff','#3b82ff','#ffa63d','#ff4d6a','#2ee59d','#8197c4','#ffd23d'];
+const cnt=(a,f)=>{const o={};a.forEach(x=>{const k=f(x);o[k]=(o[k]||0)+1});return Object.entries(o)},sevp=a=>cnt(a,f=>f[0]).map(([k,n])=>[k,n,SC[k]]);
+function eps(t){t=t.trim();let u='',o=[];if(t[0]==='{'){const j=JSON.parse(t);u=j.servers&&j.servers[0]?j.servers[0].url:(j.host?'https://'+j.host:'');const gs=!!(j.security&&j.security.length);for(const p in j.paths||{})for(const m in j.paths[p]){if(!/^(get|post|put|patch|delete)$/i.test(m))continue;const op=j.paths[p][m]||{};o.push({m:m.toUpperCase(),p,a:op.security?op.security.length>0:gs,r:Object.keys(op.responses||{})})}}
+else t.split('\n').forEach(l=>{l=l.trim();if(!l)return;if(/^https?:/.test(l)){u=l;return}const m=l.match(/^(GET|POST|PUT|PATCH|DELETE)\s+(\/\S*)(\s+auth)?$/i);if(!m)throw Error('Cannot read line: '+l);o.push({m:m[1].toUpperCase(),p:m[2],a:!!m[3],r:[]})});if(!o.length)throw Error('No endpoints found.');return{u,o}}
+const SP1='https://api.example.com\nGET /users auth\nGET /users/{id} auth\nPOST /users auth\nGET /orders/{id}\nDELETE /orders/{id}\nPOST /login\nGET /admin/export',
+AR=[['alg',v=>v==='none','High','JWT algorithm "none" accepts unsigned tokens.'],['https',v=>v==='no','High','Traffic is not forced over HTTPS.'],['key_in_url',v=>v==='yes','High','Credentials in URLs leak through logs and referrers.'],['token_ttl_min',v=>+v>60,'Medium','Token lifetime over 60 minutes widens the theft window.'],['mfa',v=>v==='no','Medium','No multi-factor authentication.'],['password_min',v=>+v<8,'Medium','Minimum password length is below 8.'],['login_rate_limit',v=>v==='no','Medium','No login rate limiting allows brute force.'],['scheme',v=>v==='basic','Medium','Basic auth sends reusable credentials on every call.']],
+SP=[['AWS access key',/AKIA[0-9A-Z]{16}/,'High'],['Private key',/-----BEGIN [A-Z ]*PRIVATE KEY-----/,'High'],['GitHub token',/gh[pousr]_[A-Za-z0-9]{30,}/,'High'],['Slack token',/xox[bpas]-[A-Za-z0-9-]{10,}/,'High'],['Stripe live key',/sk_live_[0-9A-Za-z]{16,}/,'High'],['Google API key',/AIza[0-9A-Za-z_-]{35}/,'High'],['Credentials in URL',/[a-z][a-z0-9+.-]*:\/\/[^\s:@\/]+:[^\s@\/]+@/i,'High'],['JWT',/eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}/,'Medium'],['Generic secret',/(api[_-]?key|secret|token|passw(or)?d)\s*[:=]\s*["']?[\w\-./+]{12,}/i,'Medium']],
+OW=['API1 Object-level authorization','API2 Authentication','API3 Object property authorization','API4 Resource consumption','API5 Function-level authorization','API6 Sensitive business flows','API7 Server-side request forgery','API8 Security misconfiguration','API9 Inventory management','API10 Unsafe API consumption'],
+CO={IN:[20,78],US:[38,-97],DE:[51,10],BR:[-14,-51],SG:[1.3,103.8],AU:[-25,134],GB:[54,-2],JP:[36,138],FR:[46,2],CA:[56,-106]},RP=[21,23,445,3389,5900,3306,5432,27017,6379,9200,554];
+const ta=(k,l,s,ph)=>({k,l,t:'ta',s,ph}),SEC=[
+{id:'dash',n:'Dashboard',d:'Everything you have analyzed so far, combined. Run the other sections to fill it.',lay:'hub',lt:'Section network (green = clear, orange/red = findings, grey = not analyzed)',run:()=>{const S_=SEC.filter(s=>s.f),ran=S_.filter(s=>RES[s.id]),t=[['Info',ran.length+' of '+S_.length+' sections analyzed. This measures what you checked, not how secure you are.']];S_.filter(s=>!RES[s.id]).forEach(s=>t.push(['Low','Not analyzed yet: '+s.n]));const tot={High:0,Medium:0,Low:0};ran.forEach(s=>Object.keys(tot).forEach(k=>tot[k]+=RES[s.id].sev[k]||0));
+return{nodes:S_.map(s=>{const r=RES[s.id];return{n:s.n.split(' ')[0],c:!r?'#8197c4':r.sev.High?SC.High:r.sev.Medium?SC.Medium:SC.Pass}}),edges:S_.map((_,i)=>[i,(i+1)%S_.length]),t,pie:Object.keys(tot).map(k=>[k,tot[k],SC[k]]),pl:'All findings by severity',bar:ran.map(s=>[s.n.split(' ')[0],['High','Medium','Low'].reduce((a,k)=>a+(RES[s.id].sev[k]||0),0)]),bl:'Findings per analyzed section',tbs:[{t:'Section status',h:['Section','Status','High','Medium','Low'],rows:S_.map(s=>{const r=RES[s.id];return r?[s.n,r.sev.High?'High':r.sev.Medium?'Medium':'Pass',r.sev.High||0,r.sev.Medium||0,r.sev.Low||0]:[s.n,'Not run','-','-','-']})}]}}},
+{id:'disc',n:'API Discovery',d:'Paste an OpenAPI/Swagger JSON, or lines like GET /users auth. APIShield maps the endpoints it can see in your input.',lay:'iso',lt:'Endpoint network (green = authenticated, orange = open)',f:[ta('in','OpenAPI JSON or endpoint list',SP1)],run:v=>{const{u,o}=eps(v.in),nodes=[{n:u.replace(/^https?:\/\//,'')||'API',c:SC.Info,lv:0}],edges=[],g={};o.forEach(e=>{const s='/'+(e.p.split('/')[1]||'');(g[s]=g[s]||[]).push(e)});
+Object.keys(g).forEach(s=>{const gi=nodes.push({n:s,c:'#a66bff',lv:1})-1;edges.push([0,gi]);g[s].forEach(e=>edges.push([gi,nodes.push({n:e.m+' '+e.p.slice(s.length),c:e.a?SC.Pass:SC.Medium,lv:2})-1]))});
+return{nodes,edges,t:[['Info',o.length+' endpoints in '+Object.keys(g).length+' resource groups.'],...o.filter(e=>!e.a).map(e=>['Medium','No authentication declared: '+e.m+' '+e.p])],pie:[['Authenticated',o.filter(e=>e.a).length,SC.Pass],['No auth declared',o.filter(e=>!e.a).length,SC.Medium]],pl:'Authentication coverage',tbs:[{t:'Discovered endpoints',h:['Method','Path','Resource group','Authentication','Documented responses'],rows:o.map(e=>[e.m,e.p,'/'+(e.p.split('/')[1]||''),e.a?'Declared':'Missing',e.r.join(', ')||'-'])}]}}},
+{id:'vuln',n:'Vulnerability Scanner',d:'Static checks on your spec: HTTPS, missing authentication, object-ID paths (BOLA hints), sensitive paths, rate limiting. No requests are sent to any server.',lay:'radar',lt:'Vulnerability radar (distance from center = severity)',f:[ta('in','OpenAPI JSON or endpoint list',SP1)],run:v=>{const{u,o}=eps(v.in),F=[];if(u&&!/^https:/i.test(u))F.push(['High','tls','Base URL is not HTTPS: '+u]);
+o.forEach(e=>{const id=e.m+' '+e.p;if(!e.a)F.push([/login|token|health/.test(e.p)?'Low':'High','auth','No authentication: '+id]);if(/\{\w*id\}/i.test(e.p)&&e.m!=='POST')F.push(['Medium','bola','Possible BOLA, verify ownership checks: '+id]);if(/admin|debug|export|internal/i.test(e.p))F.push([e.a?'Medium':'High','exposure','Sensitive-looking path: '+id]);if(e.m==='DELETE'&&!e.a)F.push(['High','function','Unauthenticated DELETE: '+id])});
+if(o.some(e=>e.r.length)&&!o.some(e=>e.r.includes('429')))F.push(['Medium','rate','No 429 response documented (rate limiting unverified)']);const w={High:1,Medium:.6,Low:.3};
+return{nodes:F.map(f=>({n:f[1],c:SC[f[0]],v:w[f[0]]})),edges:[],t:F.length?F.map(f=>[f[0],f[2]]):[['Pass','No issues found by these spec checks. This is not a full security test.']],pie:sevp(F),pl:'Findings by severity',bar:cnt(F,f=>f[1]),bl:'Findings by check type',tbs:F.length?[{t:'Findings',h:['Severity','Check','Detail'],rows:F.map(f=>[f[0],f[1],f[2]])}]:[]}}},
+{id:'auth',n:'Authentication Testing',d:'Enter your auth settings, one per line. Known keys: scheme, alg, token_ttl_min, mfa, https, password_min, key_in_url, login_rate_limit.',lay:'helix',lt:'Control helix (green = pass, colored = failed check)',f:[ta('in','Auth settings','scheme: jwt\nalg: none\ntoken_ttl_min: 1440\nmfa: no\nhttps: yes\npassword_min: 6\nkey_in_url: no\nlogin_rate_limit: no')],run:v=>{const kv={};v.in.split('\n').forEach(l=>{const m=l.match(/^\s*(\w+)\s*[:=]\s*(.+?)\s*$/);if(m)kv[m[1].toLowerCase()]=m[2].toLowerCase()});const R=[],N=[];
+AR.forEach(([k,f,s,tx])=>{if(!(k in kv))return;const bad=f(kv[k]);R.push([bad?s:'Pass',bad?tx:k+' = '+kv[k]+' is acceptable.',k,s]);N.push({n:k,c:bad?SC[s]:SC.Pass})});if(!R.length)throw Error('No recognised settings. Use lines like alg: none or mfa: no.');
+return{nodes:N,edges:N.slice(1).map((_,i)=>[i,i+1]),t:R.map(r=>[r[0],r[1]]),pie:sevp(R),pl:'Checks by result',bar:R.filter(r=>r[0]!=='Pass').map(r=>[r[2],{High:3,Medium:2,Low:1}[r[3]]]),bl:'Risk points per failed check',tbs:[{t:'Authentication checks',h:['Result','Setting','Detail'],rows:R.map(r=>[r[0],r[2],r[1]])}]}}},
+{id:'authz',n:'Authorization & Permission Blast Radius',d:'List roles and permissions as role: perm, perm. Finds wildcard access, privileged permissions on ordinary roles and duplicate roles.',lay:'bars',lt:'Permission pillars (height = permissions held, red = over-privileged)',f:[ta('in','Roles','admin: read, write, delete, manage_users\neditor: read, write, delete\nviewer: read\nguest: read, *')],run:v=>{const roles={};v.in.split('\n').forEach(l=>{const m=l.match(/^\s*([^:]+):(.+)$/);if(m)roles[m[1].trim()]=m[2].split(',').map(s=>s.trim()).filter(Boolean)});const ks=Object.keys(roles);if(!ks.length)throw Error('Use lines like viewer: read, list');
+const cl=p=>/delete|manage|admin|\*/i.test(p)?'Admin':/write|create|update|edit/i.test(p)?'Write':'Read',ad=k=>/admin|owner|root/i.test(k),pr={Admin:0,Write:0,Read:0},mx=Math.max(...ks.map(k=>roles[k].length)),t=[];
+ks.forEach(k=>{roles[k].forEach(p=>{pr[cl(p)]++;if(!ad(k)&&cl(p)==='Admin')t.push(['High','Role "'+k+'" holds high-privilege permission "'+p+'".'])});if(roles[k].includes('*'))t.push(['High','Role "'+k+'" has wildcard (*) access.']);if(roles[k].length>6)t.push(['Medium','Role "'+k+'" has '+roles[k].length+' permissions; consider splitting it.'])});
+ks.forEach((a,i)=>ks.slice(i+1).forEach(b=>{if(roles[a].slice().sort().join()===roles[b].slice().sort().join())t.push(['Low','Roles "'+a+'" and "'+b+'" are identical; merge them.'])}));if(!t.length)t.push(['Pass','No excessive permissions found by these rules.']);
+return{nodes:ks.map(k=>({n:k,c:!ad(k)&&roles[k].some(p=>cl(p)==='Admin')?SC.High:SC.Info,v:roles[k].length/mx})),edges:[],t,bar:ks.map(k=>[k,roles[k].length]),bl:'Permissions per role (blast radius if the role is compromised)',tbs:[{t:'Role permission matrix',h:['Role','Permissions','Read','Write','Admin','Share of all grants'],rows:ks.map(k=>{const c={Read:0,Write:0,Admin:0};roles[k].forEach(p=>c[cl(p)]++);return[k,roles[k].join(', '),c.Read,c.Write,c.Admin,Math.round(roles[k].length/Math.max(1,Object.values(roles).reduce((a,b)=>a+b.length,0))*100)+'%']})}]}}},
+{id:'traffic',n:'Traffic Intelligence',d:'Paste access-log lines as METHOD /path status latency_ms. APIShield computes error rate, p95 latency and per-endpoint anomalies.',lay:'tunnel',lt:'Data tunnel (one lane per endpoint, red = failing)',f:[ta('in','Request log','GET /users 200 42\nGET /users 200 51\nGET /users 200 47\nPOST /login 401 120\nPOST /login 500 900\nGET /orders 200 80\nGET /orders 504 3000\nGET /orders 200 95')],run:v=>{const R=[];v.in.split('\n').forEach(l=>{const m=l.match(/(GET|POST|PUT|PATCH|DELETE)\s+(\S+)\s+(\d{3})\s+(\d+)/i);if(m)R.push({p:m[2],s:+m[3],ms:+m[4]})});if(!R.length)throw Error('No parsable lines. Use: METHOD /path status latency_ms');
+const ms=R.map(r=>r.ms).sort((a,b)=>a-b),p95=ms[Math.min(ms.length-1,Math.floor(ms.length*.95))],avg=ms.reduce((a,b)=>a+b)/ms.length,er=R.filter(r=>r.s>=400).length,g={};R.forEach(r=>(g[r.p]=g[r.p]||[]).push(r));
+const rows=Object.keys(g).map(p=>({p,n:g[p].length,er:g[p].filter(r=>r.s>=400).length/g[p].length,av:g[p].reduce((a,r)=>a+r.ms,0)/g[p].length})),t=[['Info',R.length+' requests, error rate '+Math.round(er/R.length*100)+'%, average '+Math.round(avg)+' ms, p95 '+p95+' ms.']];
+rows.forEach(o=>{if(o.er>=.3)t.push([o.er>=.5?'High':'Medium',o.p+' fails '+Math.round(o.er*100)+'% of requests.']);if(o.av>avg*1.8&&o.n>1)t.push(['Medium',o.p+' averages '+Math.round(o.av)+' ms, far above the overall '+Math.round(avg)+' ms.'])});
+Object.keys(g).forEach(p=>{const af=g[p].filter(r=>r.s===401||r.s===403).length;if(/login|auth|token|signin/i.test(p)&&af>=3)t.push(['High',p+' returned '+af+' authorization failures; possible brute force or credential stuffing.'])});
+return{nodes:rows.map(o=>({n:o.p,c:o.er>=.5?SC.High:o.er>0?SC.Medium:SC.Pass})),edges:[],t,pie:cnt(R,r=>Math.floor(r.s/100)+'xx').map(([k,n])=>[k,n,k[0]=='2'?SC.Pass:k[0]=='5'?SC.High:k[0]=='4'?SC.Medium:SC.Info]),pl:'Responses by status class',bar:rows.map(o=>[o.p,Math.round(o.av)]),bl:'Average latency (ms) per endpoint',tbs:[{t:'Per-endpoint traffic',h:['Endpoint','Requests','Error rate','Avg ms','Max ms','Status'],rows:rows.map(o=>[o.p,o.n,Math.round(o.er*100)+'%',Math.round(o.av),Math.max(...g[o.p].map(r=>r.ms)),o.er>=.5?'High':o.er>=.3?'Medium':o.er>0?'Low':'Pass'])}]}}},
+{id:'dep',n:'Dependency Blast Radius',d:'Enter lines like orders > payments (orders depends on payments), then name a service to fail. Shows who is affected, directly and indirectly, and any circular dependencies.',lay:'sphere',lt:'Dependency sphere (red = failed or affected, lines flow toward the dependency)',f:[ta('in','Dependencies','gateway > auth\ngateway > orders\norders > payments\norders > inventory\npayments > auth\ninventory > notifications\nnotifications > orders'),{k:'fail',l:'Service that fails',t:'in',s:'auth'}],run:v=>{const E=[],nm=new Set();v.in.split('\n').forEach(l=>{const m=l.match(/^\s*(\S+)\s*>\s*(\S+)\s*$/);if(m){E.push([m[1],m[2]]);nm.add(m[1]);nm.add(m[2])}});if(!E.length)throw Error('Use lines like orders > payments');const ns=[...nm],f=v.fail.trim(),dep=x=>E.filter(e=>e[1]===x).map(e=>e[0]);
+const bl=x=>{const d=dep(x),seen=new Set([x,...d]),q=[...d],ind=[];while(q.length)dep(q.shift()).forEach(z=>{if(!seen.has(z)){seen.add(z);ind.push(z);q.push(z)}});return{d,ind,all:[...seen].filter(z=>z!==x)}},cy=[],vis={};
+const go=(a,p)=>{if(p.includes(a)){const c=p.slice(p.indexOf(a)).concat(a).join(' → ');if(!cy.includes(c))cy.push(c);return}if(vis[a])return;vis[a]=1;E.filter(e=>e[0]===a).forEach(e=>go(e[1],[...p,a]))};ns.forEach(a=>go(a,[]));const t=cy.map(c=>['Medium','Circular dependency: '+c]);let hl=[],pie=[['Services',ns.length]];
+if(f){if(!nm.has(f))throw Error('Service "'+f+'" is not in your list.');const b=bl(f);hl=[ns.indexOf(f),...b.all.map(z=>ns.indexOf(z))];t.unshift(['High','If '+f+' fails: '+b.d.length+' direct ('+(b.d.join(', ')||'none')+') and '+b.ind.length+' indirect ('+(b.ind.join(', ')||'none')+') services are affected.']);pie=[['Failed',1,SC.High],['Direct',b.d.length,SC.Medium],['Indirect',b.ind.length,'#ffd23d'],['Unaffected',ns.length-1-b.all.length,SC.Pass]]}else t.unshift(['Info','Name a service to fail to see its blast radius.']);
+return{nodes:ns.map((n,i)=>({n,c:hl.includes(i)?SC.High:SC.Info})),edges:E.map(e=>[ns.indexOf(e[0]),ns.indexOf(e[1])]),hl,t,pie,pl:'Blast radius',bar:ns.map(n=>[n,bl(n).all.length]),bl:'Services affected if this one fails',tbs:[{t:'Service dependency table',h:['Service','Depends on','Direct dependents','Services affected if it fails'],rows:ns.map(n=>[n,E.filter(e=>e[0]===n).map(e=>e[1]).join(', ')||'-',dep(n).join(', ')||'-',bl(n).all.length])}]}}},
+{id:'supply',n:'Supply Chain',d:'Paste package versions (express@4.17.1 or "lodash": "^4.17.21"). Flags unpinned, floating and remote dependencies. A CVE database is not connected, so no CVEs are claimed.',lay:'layers',lt:'Dependency layers (bottom = pinned, top = floating)',f:[ta('in','Packages','express@4.17.1\nlodash: ^4.17.21\nleft-pad@latest\ninternal-lib: git+https://github.com/org/lib\nchart-lib@0.4.2\naxios: *')],run:v=>{const P=[];v.in.split('\n').forEach(l=>{const m=l.replace(/[",]/g,'').trim().match(/^(@?[^@:\s]+)\s*(?:@|:|\s)\s*(\S+)$/);if(m&&!/^[{}\[\]]/.test(m[2]))P.push([m[1],m[2]])});if(!P.length)throw Error('Use lines like express@4.17.1');
+const cl=x=>/^(git|https?:|file:)/.test(x)?'Remote':/^(\*|latest)$|(^|\.)[x*](\.|$)/i.test(x)?'Floating':/^[\^~<>]/.test(x)?'Range':'Pinned',sv={Pinned:'Pass',Range:'Low',Remote:'Medium',Floating:'High'},t=[];
+P.forEach(([n,x])=>{const c=cl(x);if(c!=='Pinned')t.push([sv[c],n+' is '+c.toLowerCase()+' ('+x+'); pin an exact version.']);if(/^0\./.test(x.replace(/^[\^~]/,'')))t.push(['Low',n+' is pre-1.0; expect breaking changes.'])});t.push(['Info','CVE lookup needs an advisory feed (OSV, GitHub Advisory). Not connected, so none is claimed.']);
+return{nodes:P.map(([n,x])=>({n,c:SC[sv[cl(x)]],lv:{Pinned:0,Range:1,Remote:2,Floating:3}[cl(x)]})),edges:[],t,pie:cnt(P,p=>cl(p[1])).map(([k,n])=>[k,n,SC[sv[k]]]),pl:'Dependencies by pinning',tbs:[{t:'Packages',h:['Package','Version','Pinning','Severity'],rows:P.map(([n,x])=>[n,x,cl(x),sv[cl(x)]])}]}}},
+{id:'secrets',n:'Secret Exposure',d:'Paste code or config. APIShield matches known secret formats and shows only a masked preview. Nothing leaves your browser.',lay:'orbit',lt:'Secret orbit (each satellite is a detected secret)',f:[ta('in','Code or config','AWS_KEY=AKIAIOSFODNN7EXAMPLE\napi_key = "sk_live_abcdefghijklmnop1234"\nconst x = 1;\n-----BEGIN RSA PRIVATE KEY-----')],run:v=>{const H=[];v.in.split('\n').forEach((l,i)=>{for(const[nm,re,s]of SP){const m=l.match(re);if(m){H.push({nm,s,i:i+1,m:m[0].slice(0,4)+'•••• ('+m[0].length+' chars)'});break}}});
+return{nodes:H.length?H.map(h=>({n:h.nm,c:SC[h.s]})):[{n:'clean',c:SC.Pass}],edges:[],t:H.length?H.map(h=>[h.s,h.nm+' on line '+h.i+': '+h.m]):[['Pass','No known secret patterns found. Pattern matching can miss custom formats.']],pie:sevp(H.map(h=>[h.s])),pl:'Secrets by severity',tbs:H.length?[{t:'Detected secrets (masked)',h:['Line','Type','Severity','Preview'],rows:H.map(h=>[h.i,h.nm,h.s,h.m])}]:[]}}},
+{id:'comp',n:'Compliance (OWASP API Top 10)',d:'Self-assess each OWASP API Security Top 10 (2023) risk. This is a self-reported mapping, not a certification.',lay:'rings',lt:'Control rings (arc length = maturity)',f:OW.map((o,i)=>({k:'c'+i,l:o,t:'sel',o:['None','Partial','Full'],s:[2,1,0,1,2,0,0,1,1,0][i]})),run:v=>{const sc=OW.map((_,i)=>+v['c'+i]),t=OW.map((o,i)=>sc[i]===2?['Pass',o+': full controls.']:[sc[i]?'Medium':'High',o+(sc[i]?': partial controls, finish them.':': no controls recorded.')]);
+return{nodes:OW.map((o,i)=>({n:o.split(' ')[0],c:[SC.High,SC.Medium,SC.Pass][sc[i]],v:Math.max(sc[i]/2,.06)})),edges:[],t,pie:[['Full',sc.filter(x=>x==2).length,SC.Pass],['Partial',sc.filter(x=>x==1).length,SC.Medium],['None',sc.filter(x=>x==0).length,SC.High]],pl:'Control status',tbs:[{t:'OWASP API Top 10 status',h:['Risk','Control level','Result'],rows:OW.map((o,i)=>[o,['None','Partial','Full'][sc[i]],t[i][0]])}]}}},
+{id:'debt',n:'Security Debt',d:'List open issues as title | severity | days open. Debt = severity weight (High 5, Medium 3, Low 1) × days open.',lay:'tiles',lt:'Debt tiles (height = debt points)',f:[ta('in','Open issues','Missing auth on /admin/export | High | 45\nNo rate limit | Medium | 20\nBOLA on /orders/{id} | High | 12\nWeak TLS config | Medium | 70\nVerbose errors | Low | 90')],run:v=>{const R=[];v.in.split('\n').forEach(l=>{const p=l.split('|').map(s=>s.trim());if(p.length>=3&&/^(high|medium|low)$/i.test(p[1])&&+p[2]>=0){const s=p[1][0].toUpperCase()+p[1].slice(1).toLowerCase();R.push({n:p[0],s,d:+p[2],debt:{High:5,Medium:3,Low:1}[s]*+p[2]})}});if(!R.length)throw Error('Use lines like: Missing auth | High | 45');
+const tot=R.reduce((a,r)=>a+r.debt,0),mx=Math.max(...R.map(r=>r.debt)),t=[['Info','Total security debt: '+tot+' points.']];R.filter(r=>r.d>30).forEach(r=>t.push([r.s,r.n+' open '+r.d+' days (over the 30-day target).']));
+return{nodes:R.map(r=>({n:r.n.slice(0,14),c:SC[r.s],v:r.debt/mx})),edges:[],t,bar:R.slice().sort((a,b)=>b.debt-a.debt).map(r=>[r.n.slice(0,16),r.debt]),bl:'Debt points per issue',tbs:[{t:'Security debt, largest first',h:['Issue','Severity','Days open','Debt points','Over 30-day target'],rows:R.slice().sort((a,b)=>b.debt-a.debt).map(r=>[r.n,r.s,r.d,r.debt,r.d>30?'Yes':'No'])}]}}},
+{id:'geo',n:'CyberScope Exposure Globe',d:'List your own internet-facing assets as name, country code, ports (80;443). Countries: IN US DE BR SG AU GB JP FR CA. Nothing is scanned; live provider data (Censys, Shodan) needs a server-side key.',lay:'globe',lt:'Exposure globe (red = sensitive ports open)',f:[ta('in','Assets','web-1, IN, 80;443\ndb-1, US, 5432;22\ncam-7, DE, 80;554;23\nvpn, SG, 443\nrdp-host, BR, 3389')],run:v=>{const H=[];v.in.split('\n').forEach(l=>{const p=l.split(',').map(s=>s.trim());if(p.length>=2&&CO[p[1].toUpperCase()])H.push({n:p[0],c:p[1].toUpperCase(),ports:(p[2]||'').split(/[;\s]+/).filter(Boolean).map(Number)})});if(!H.length)throw Error('Use lines like web-1, IN, 80;443');
+const t=[['Info',H.length+' assets in '+new Set(H.map(h=>h.c)).size+' countries, as you entered them.']],pc={};H.forEach(h=>{const r=h.ports.filter(p=>RP.includes(p));if(r.length)t.push([r.some(p=>[23,3389,445].includes(p))?'High':'Medium',h.n+' ('+h.c+') exposes sensitive ports: '+r.join(', ')]);h.ports.forEach(p=>pc[p]=(pc[p]||0)+1)});
+return{nodes:H.map(h=>({n:h.n,la:CO[h.c][0],lo:CO[h.c][1],c:h.ports.some(p=>RP.includes(p))?SC.High:SC.Info})),edges:[],t,pie:cnt(H,h=>h.c),pl:'Assets by country',bar:Object.entries(pc).sort((a,b)=>b[1]-a[1]).map(([p,n])=>['port '+p,n]),bl:'Exposure by port',tbs:[{t:'Internet-facing assets',h:['Asset','Country','Open ports','Exposure'],rows:H.map(h=>[h.n,h.c,h.ports.join(';')||'-',h.ports.some(p=>[23,3389,445].includes(p))?'High':h.ports.some(p=>RP.includes(p))?'Medium':'Pass'])}]}}},
+{id:'rep',n:'Reports',d:'Executive summary and CSV of every finding from the sections you ran.',lay:'tiles',lt:'Report tiles (one per analyzed section)',run:()=>{const S_=SEC.filter(s=>s.f&&RES[s.id]),rows=[];S_.forEach(s=>RES[s.id].t.forEach(f=>{if(f[0]!=='Info'&&f[0]!=='Pass')rows.push([s.n,f[0],f[1]])}));const csv='Section,Severity,Finding\n'+rows.map(r=>r.map(c=>'"'+c.replace(/"/g,'""')+'"').join(',')).join('\n');
+return{nodes:S_.map((s,i)=>({n:s.n.split(' ')[0],c:SC.Info,v:(i+1)/S_.length})),edges:[],t:[['Info','Executive summary: '+S_.length+' sections analyzed, '+rows.length+' open findings ('+rows.filter(r=>r[1]==='High').length+' high). Based only on the inputs you provided.']],pie:sevp(rows.map(r=>[r[1]])),pl:'Findings by severity',bar:cnt(rows,r=>r[0]),bl:'Findings per section',tbs:rows.length?[{t:'All open findings',h:['Section','Severity','Finding'],rows:rows.map(r=>[r[0],r[1],r[2]])}]:[],x:'<textarea readonly onfocus="this.select()">'+esc(csv)+'</textarea><p class="sub">Copy the CSV. To save a PDF, use Export → PDF on this page.</p>'}}}];
+// charts
+function pie(id,d){const c=$(id);if(!c)return;const w=c.width=c.clientWidth,h=c.height=c.clientHeight,x=c.getContext('2d'),T=d.reduce((a,b)=>a+b[1],0);x.font='11px "IBM Plex Mono",monospace';if(!T){x.fillStyle='#8197c4';x.fillText('No data yet.',8,20);return}let a=-Math.PI/2;const R=Math.min(h,w*.4)/2-4,cx=R+6;
+d.forEach((s,i)=>{const b=s[1]/T*6.2832;x.fillStyle=s[2]||CC[i%8];x.beginPath();x.moveTo(cx,h/2);x.arc(cx,h/2,R,a,a+b);x.fill();a+=b;x.fillRect(R*2+24,10+i*18,10,10);x.fillStyle='#dbe7ff';x.fillText(s[0]+' ('+s[1]+')',R*2+40,19+i*18)});x.globalCompositeOperation='destination-out';x.beginPath();x.arc(cx,h/2,R*.55,0,7);x.fill()}
+function bar(id,d){const c=$(id);if(!c)return;c.style.height=Math.max(60,d.length*26+10)+'px';const w=c.width=c.clientWidth,h=c.height=c.clientHeight,x=c.getContext('2d'),mx=Math.max(1,...d.map(s=>s[1]));x.font='11px "IBM Plex Mono",monospace';if(!d.length){x.fillStyle='#8197c4';x.fillText('No data yet.',8,20)}
+d.forEach((s,i)=>{const bw=(w-190)*s[1]/mx,y=i*26+4,g=x.createLinearGradient(110,0,110+bw,0);g.addColorStop(0,'#3b82ff');g.addColorStop(1,CC[i%2?1:0]);x.fillStyle='#8197c4';x.textAlign='right';x.fillText(String(s[0]).slice(0,16),104,y+14);x.fillStyle=g;x.fillRect(110,y,Math.max(bw,2),18);x.fillStyle='#dbe7ff';x.textAlign='left';x.fillText(s[1],116+bw,y+14)})}
+// 3D engine
+let ACC='#22e6ff';const ra=a=>{const n=parseInt(ACC.slice(1),16);return'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'};const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,GS={ry:.5,rx:.35,dr:0};let VIEW=null;
+function d3(){const c=$('#c3');if(!c||!VIEW)return;if(!c._b){c._b=1;let lx,ly;c.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;GS.dr=1;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!GS.dr)return;GS.ry+=(e.clientX-lx)*.01;GS.rx=Math.max(-1.2,Math.min(1.2,GS.rx+(e.clientY-ly)*.01));lx=e.clientX;ly=e.clientY};c.onpointerup=e=>{GS.dr=0;if(Math.hypot(e.clientX-sx,e.clientY-sy)<5)pick(e)}}
+const w=c.clientWidth,h=c.clientHeight;if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);if(!GS.dr&&!RM)GS.ry+=.004;
+const r=VIEW.r,lay=VIEW.l,N=r.nodes||[],E=r.edges||[],n=N.length,t=Date.now()/1e3,Z=Math.min(w,h)*(lay==='attack'?.5:.34),hl=r.hl||[];
+const P=(a,b,d)=>{const x1=a*Math.cos(GS.ry)-d*Math.sin(GS.ry),z1=a*Math.sin(GS.ry)+d*Math.cos(GS.ry),y1=b*Math.cos(GS.rx)-z1*Math.sin(GS.rx),z2=b*Math.sin(GS.rx)+z1*Math.cos(GS.rx),s=Z/(1.9-z2*.35);return[w/2+x1*s,h/2+y1*s,z2]},
+L=(p,q,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw||1;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()},
+Pl=(f,col)=>{x.strokeStyle=col;x.lineWidth=1;x.beginPath();for(let b=0;b<=48;b++){const p=f(b*.1309);b?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.stroke()},
+Dt=(p,rd,col)=>{x.shadowColor=col;x.shadowBlur=12;x.fillStyle=col;x.beginPath();x.arc(p[0],p[1],Math.max(rd,2),0,7);x.fill();x.shadowBlur=0},FL=ra(.25);x.font='11px "IBM Plex Sans",sans-serif';x.textAlign='center';
+if(lay==='tunnel'){for(let d=0;d<8;d++){const u=((d+t*.6)%8)/8,s=.1+u*.9;x.strokeStyle=ra(.08+u*.3);x.strokeRect(w/2-w*.4*s,h/2-h*.4*s,w*.8*s,h*.8*s)}
+N.slice(0,8).forEach((o,i,A)=>{const lx=w/2+(i-(A.length-1)/2)*w*.8/A.length,ly=h*.88;L([w/2,h/2],[lx,ly],FL);for(let m=0;m<5;m++){const u=(t*.35+m/5+i*.13)%1;Dt([w/2+(lx-w/2)*u,h/2+(ly-h/2)*u],1+u*4,o.c)}x.fillStyle='#dbe7ff';x.fillText(o.n.slice(0,12),lx,ly+14)});return}
+const cols=Math.ceil(Math.sqrt(n||1)),pos=N.map((o,i)=>{const v=o.v==null?.5:o.v;
+if(lay==='sphere'||lay==='globe'){if(o.la!=null){const la=o.la*.01745,lo=o.lo*.01745;return[Math.cos(la)*Math.sin(lo),-Math.sin(la),Math.cos(la)*Math.cos(lo)]}const y=1-2*(i+.5)/n,q=Math.sqrt(1-y*y),a=i*2.4;return[Math.cos(a)*q,y,Math.sin(a)*q]}
+if(lay==='attack')return[o.x,o.y||0,o.z];
+const sib=N.filter(m=>(m.lv||0)===(o.lv||0)),k=sib.indexOf(o),lv=o.lv||0;
+if(lay==='iso'){const sl=Math.max(sib.length,1),per=6,row=lv?Math.floor(k/per):0,col=lv?k%per:k,cn=lv?Math.min(per,sl-row*per):sl;return[(col-(cn-1)/2)*.62,.55,(lv-1)*.85+row*.62]}
+if(lay==='hub'){const a=i/n*6.283-1.57;return[Math.cos(a)*1.05,0,Math.sin(a)*1.05]}
+if(lay==='tiles')return[(i%cols-(cols-1)/2)*.62,.7-v*1.3,(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*.62];
+if(lay==='tree')return[(k-(sib.length-1)/2)*2/Math.max(sib.length-1,1),-1+lv*.9,0];if(lay==='layers')return[Math.cos(k/sib.length*6.28)*.8,.8-lv*.55,Math.sin(k/sib.length*6.28)*.8];
+if(lay==='radar'){const a=i*2.4,q=.3+.9*v;return[Math.cos(a)*q,.7-v*1.1,Math.sin(a)*q]}if(lay==='bars')return[(i%cols-(cols-1)/2)*.7,.7-v*1.5,(Math.floor(i/cols)-(cols-1)/2)*.7];
+if(lay==='helix'){const a=i*.9;return[Math.cos(a)*.7,-1+2*i/Math.max(n-1,1),Math.sin(a)*.7]}if(lay==='orbit'){const a=i*2.4+t*.5/(1+i%3),q=.5+.35*(i%3);return[Math.cos(a)*q,Math.sin(a)*.25*(i%3),Math.sin(a)*q]}
+const q=.35+.9*i/Math.max(n,1),a=v*6.28+t*.1;return[Math.cos(a)*q,0,Math.sin(a)*q]}),Q=pos.map(p=>P(...p));VIEW.hit=Q.map((p,i)=>[p[0],p[1],i]);
+if(lay==='sphere'||lay==='globe'){for(let y=-.6;y<=.6;y+=.6)Pl(th=>P(Math.cos(th)*Math.sqrt(1-y*y),y,Math.sin(th)*Math.sqrt(1-y*y)),FL);for(let a=0;a<3;a++)Pl(th=>P(Math.cos(th)*Math.cos(a*1.05),Math.sin(th),Math.cos(th)*Math.sin(a*1.05)),FL)}
+if(lay==='radar'){[.4,.8,1.2].forEach(R=>Pl(th=>P(Math.cos(th)*R,.7,Math.sin(th)*R),FL));const sw=t*1.5;L(P(0,.7,0),P(Math.cos(sw)*1.3,.7,Math.sin(sw)*1.3),ra(.8),2)}
+const warn=(p,col)=>{x.save();x.shadowColor=col;x.shadowBlur=16;x.fillStyle=col;x.beginPath();x.moveTo(p[0],p[1]-12);x.lineTo(p[0]+11,p[1]+8);x.lineTo(p[0]-11,p[1]+8);x.closePath();x.fill();x.shadowBlur=0;x.fillStyle='#050a16';x.font='bold 12px "IBM Plex Mono",monospace';x.fillText('!',p[0],p[1]+6);x.restore()};
+if(lay==='attack'){[.4,.75,1.1,1.45].forEach(R=>Pl(th=>P(Math.cos(th)*R,0,Math.sin(th)*R),FL));for(let a=0;a<12;a++){const an=a*.5236;L(P(Math.cos(an)*.3,0,Math.sin(an)*.3),P(Math.cos(an)*1.45,0,Math.sin(an)*1.45),ra(.1))}
+x.save();x.setLineDash([3,7]);Pl(th=>P(Math.cos(th)*1.62,0,Math.sin(th)*1.62),ra(.35));x.restore();for(let k=0;k<14;k++){const a=t*.9-k*.05;L(P(0,0,0),P(Math.cos(a)*1.45,0,Math.sin(a)*1.45),ra(.22*(1-k/14)))}
+const c0=P(0,0,0),st=r.shield||[SC.Info,'ANALYZING'],R0=Z*.2;x.save();x.strokeStyle=st[0];x.globalAlpha=.35+.15*Math.sin(t*3);x.lineWidth=1.5;x.beginPath();x.arc(c0[0],c0[1],R0*1.45+3*Math.sin(t*3),0,7);x.stroke();x.restore();
+x.save();x.translate(c0[0],c0[1]);x.shadowColor=st[0];x.shadowBlur=26;x.strokeStyle=st[0];x.lineWidth=2.5;x.fillStyle='rgba(8,24,60,.92)';x.beginPath();x.moveTo(0,-R0);x.lineTo(R0*.8,-R0*.55);x.lineTo(R0*.8,R0*.15);x.quadraticCurveTo(R0*.7,R0*.7,0,R0);x.quadraticCurveTo(-R0*.7,R0*.7,-R0*.8,R0*.15);x.lineTo(-R0*.8,-R0*.55);x.closePath();x.fill();x.stroke();x.shadowBlur=0;x.fillStyle=st[0];x.fillRect(-R0*.22,-R0*.05,R0*.44,R0*.34);x.beginPath();x.arc(0,-R0*.08,R0*.17,Math.PI,0);x.stroke();x.restore();
+x.font='bold 12px "IBM Plex Mono",monospace';const tw=x.measureText(st[1]).width+30;x.save();x.fillStyle='rgba(8,24,60,.88)';x.strokeStyle=st[0];x.lineWidth=1;x.shadowColor=st[0];x.shadowBlur=10;x.beginPath();x.rect(w/2-tw/2,16,tw,26);x.fill();x.stroke();x.restore();x.fillStyle=st[0];x.fillText(st[1],w/2,34);x.font='11px "IBM Plex Sans",sans-serif'}
+if(lay==='bars')Pl(th=>P(Math.cos(th)*1.4,.7,Math.sin(th)*1.4),FL);if(lay==='rings')N.forEach((o,i)=>{const R=.35+.9*i/Math.max(n,1);Pl(th=>P(Math.cos(th)*R,0,Math.sin(th)*R),FL)});
+if(lay==='layers')[0,1,2,3].forEach(lv=>{const y=.8-lv*.55,q=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(s=>P(s[0],y,s[1]));for(let i=0;i<4;i++)L(q[i],q[i+1],FL)});
+if(lay==='orbit'){[.5,.85,1.2].forEach(R=>Pl(th=>P(Math.cos(th)*R,0,Math.sin(th)*R),FL));Dt(P(0,0,0),9+2*Math.sin(t*3),'#a66bff')}if(lay==='helix')Q.forEach((p,i)=>i&&L(Q[i-1],p,ra(.35)));
+const IC=['#2ee59d','#ffd23d','#3b82ff'],
+isoEdge=(a,b,k)=>{const A=pos[a],p=Q[a],q=Q[b],m=P(pos[b][0],A[1],A[2]),col=IC[k%3];x.strokeStyle=col;x.lineWidth=1.6;x.shadowColor=col;x.shadowBlur=8;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(m[0],m[1]);x.lineTo(q[0],q[1]);x.stroke();x.shadowBlur=0;const u=(t*.35+k*.21)%1,s2=u<.5?[p,m,u*2]:[m,q,u*2-1];Dt([s2[0][0]+(s2[1][0]-s2[0][0])*s2[2],s2[0][1]+(s2[1][1]-s2[0][1])*s2[2]],2.2,col)},
+cube=(c,col)=>{const s=.11,V=[];for(let i=0;i<8;i++)V.push(P(c[0]+(i&1?s:-s),c[1]+(i&2?-s*2:0),c[2]+(i&4?s:-s)));x.strokeStyle=col;x.lineWidth=1.2;x.shadowColor=col;x.shadowBlur=8;[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b])=>{x.beginPath();x.moveTo(V[a][0],V[a][1]);x.lineTo(V[b][0],V[b][1]);x.stroke()});x.shadowBlur=0},
+tile=(c,col)=>{const s=.27,D=[[-s,-s],[s,-s],[s,s],[-s,s]],T=D.map(d=>P(c[0]+d[0],c[1],c[2]+d[1])),B=D.map(d=>P(c[0]+d[0],.7,c[2]+d[1])),pa=()=>{x.beginPath();T.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()};x.globalAlpha=.4;for(let i=0;i<4;i++)L(T[i],B[i],col);x.fillStyle=col;pa();x.fill();x.globalAlpha=1;x.strokeStyle=col;pa();x.stroke()};
+if(lay==='iso'||lay==='tiles')for(let g=-1.4;g<=1.41;g+=.35){L(P(g,.7,-1.4),P(g,.7,1.4),FL);L(P(-1.4,.7,g),P(1.4,.7,g),FL)}
+if(lay==='iso'){N.map((o,i)=>[o,i]).filter(z=>z[0].c===SC.High||z[0].c===SC.Medium).slice(0,3).forEach(([o,i],j)=>{const tg=pos[i],S=[j%2?1.6:-1.6,-.7,-1.5],M=[(S[0]+tg[0])/2,-1.5,(S[2]+tg[2])/2];x.strokeStyle='#ff4d6a';x.lineWidth=1.6;x.shadowColor='#ff4d6a';x.shadowBlur=10;x.setLineDash([6,4]);x.lineDashOffset=-t*30;x.beginPath();for(let s=0;s<=24;s++){const u=s/24,a=(1-u)*(1-u),b=2*u*(1-u),c2=u*u,pt=P(S[0]*a+M[0]*b+tg[0]*c2,S[1]*a+M[1]*b+(tg[1]-.1)*c2,S[2]*a+M[2]*b+tg[2]*c2);s?x.lineTo(pt[0],pt[1]):x.moveTo(pt[0],pt[1])}x.stroke();x.setLineDash([]);x.shadowBlur=0;const sp=P(S[0],S[1],S[2]),mp=P((S[0]+tg[0])/2,-1.15,(S[2]+tg[2])/2);Dt(sp,5,'#ff4d6a');x.fillStyle='#ff8da0';x.fillText('EXPOSURE PATH',mp[0],mp[1])})}
+if(lay==='hub'){const c0=P(0,0,0),st=N.some(o=>o.c===SC.High)?[SC.High,'ACTION NEEDED']:N.some(o=>o.c===SC.Medium)?[SC.Medium,'REVIEW FINDINGS']:N.some(o=>o.c===SC.Pass)?[SC.Pass,'NO ISSUES FOUND']:['#8197c4','NO DATA YET'],R0=Z*.2;[1.05,.7].forEach(R=>Pl(th=>P(Math.cos(th)*R,0,Math.sin(th)*R),FL));Q.forEach(p=>L(c0,p,ra(.35)));
+x.save();x.translate(c0[0],c0[1]);x.shadowColor=st[0];x.shadowBlur=24;x.strokeStyle=st[0];x.lineWidth=2.5;x.fillStyle='rgba(8,24,60,.9)';x.beginPath();x.moveTo(0,-R0);x.lineTo(R0*.8,-R0*.55);x.lineTo(R0*.8,R0*.15);x.quadraticCurveTo(R0*.7,R0*.7,0,R0);x.quadraticCurveTo(-R0*.7,R0*.7,-R0*.8,R0*.15);x.lineTo(-R0*.8,-R0*.55);x.closePath();x.fill();x.stroke();x.shadowBlur=0;x.fillStyle=st[0];x.fillRect(-R0*.22,-R0*.05,R0*.44,R0*.34);x.beginPath();x.arc(0,-R0*.08,R0*.17,Math.PI,0);x.stroke();x.restore();x.fillStyle=st[0];x.font='bold 11px "IBM Plex Mono",monospace';x.fillText(st[1],c0[0],c0[1]+R0+20);x.font='11px "IBM Plex Sans",sans-serif'}
+E.forEach(([a,b],k)=>{const p=Q[a],q=Q[b];if(!p||!q)return;if(lay==='iso'){isoEdge(a,b,k);return}if(lay==='attack'){const hot=(r.he||[]).includes(a+'>'+b),A_=pos[a],B_=pos[b],m=P(B_[0],0,A_[2]),col=hot?'#ff4d6a':ra(.4);x.save();x.strokeStyle=col;x.lineWidth=hot?2.2:1;if(hot){x.shadowColor=col;x.shadowBlur=10}x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(m[0],m[1]);x.lineTo(q[0],q[1]);x.stroke();x.restore();const u=(t*(hot?.45:.25)+k*.17)%1,sg=u<.5?[p,m,u*2]:[m,q,u*2-1];Dt([sg[0][0]+(sg[1][0]-sg[0][0])*sg[2],sg[0][1]+(sg[1][1]-sg[0][1])*sg[2]],hot?3:1.8,hot?'#ff4d6a':ACC);return}const bad=hl.includes(a)&&hl.includes(b);L(p,q,bad?'#ff4d6a':ra(.4),bad?2:1);const u=(t*.4+k*.37)%1;Dt([q[0]+(p[0]-q[0])*u,q[1]+(p[1]-q[1])*u],2,bad?'#ff4d6a':ACC)});
+Q.map((p,i)=>i).sort((a,b)=>Q[a][2]-Q[b][2]).forEach(i=>{const p=Q[i],o=N[i];if(lay==='attack'){if(o.k==='entry')warn(p,o.c);else{cube(pos[i],o.c);if(o.k==='target'){x.save();x.strokeStyle=o.c;x.lineWidth=1.4;x.beginPath();x.arc(p[0],p[1],15+3*Math.sin(t*3),0,7);x.stroke();x.restore()}}x.fillStyle='#dbe7ff';x.fillText(o.n.slice(0,16),p[0],p[1]-(o.k==='entry'?17:13));return}if(lay==='bars'){x.globalAlpha=.45;L(P(pos[i][0],.7,pos[i][2]),p,o.c,14);x.globalAlpha=1}if(lay==='iso')cube(pos[i],o.c);if(lay==='tiles')tile(pos[i],o.c);if(lay==='hub'&&(o.c===SC.High||o.c===SC.Medium)){x.fillStyle=o.c;x.beginPath();x.moveTo(p[0],p[1]-16);x.lineTo(p[0]+8,p[1]-2);x.lineTo(p[0]-8,p[1]-2);x.fill()}Dt(p,lay==='iso'?2.5:4+p[2]*2,o.c);x.fillStyle='#dbe7ff';x.fillText(o.n.slice(0,16),p[0],p[1]-10)})}
+(function loop(){d3();requestAnimationFrame(loop)})();
+// pages
+const GR=[['Overview',['dash']],['Discover',['dev','disc','geo']],['Test',['vuln','attack','auth','authz']],['Intelligence',['traffic','dep','supply','secrets']],['Govern',['comp','debt','rep']]],SEV=['High','Medium','Low'];
+const TH={dash:['#2ad4ff','grid',2],dev:['#39f0a5','scan',2],disc:['#5b8cff','grid',1],geo:['#8bd1ff','dots',1],vuln:['#ff5a6e','scan',3],auth:['#a66bff','hex',1],authz:['#ffab3d','grid',3],traffic:['#2dd4bf','scan',2],dep:['#f472b6','dots',1],supply:['#fb7c3c','hex',3],secrets:['#d946ef','dots',1],comp:['#84e04a','hex',3],debt:['#facc15','grid',2],rep:['#cbd5e1','dots',3],attack:['#3da5ff','grid',2],area:['#22d3ee','dots',2]};
+let cur='dash',FLT='All';const S0=()=>SEC.find(s=>s.id===cur);
+function sevN(r){const o={High:0,Medium:0,Low:0};if(cur==='dash'||cur==='rep')(r.pie||[]).forEach(p=>{if(p[0] in o)o[p[0]]=p[1]});else(r.t||[]).forEach(f=>{if(f[0] in o)o[f[0]]++});return o}
+const cell=c=>(typeof c==='string'&&SC[c])?'<span class="sv" style="--c:'+SC[c]+'">'+c+'</span>':esc(c);
+function tbl(r){return (r.tbs||[]).map(t=>'<section class="pn mt"><div class="hd"><b>'+esc(t.t)+'</b><span class="mu">'+t.rows.length+' row'+(t.rows.length===1?'':'s')+'</span></div><div class="tw"><table class="dt"><thead><tr>'+t.h.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+t.rows.map(rw=>'<tr>'+rw.map(c=>'<td>'+cell(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>').join('')}
+function chartsHtml(r){const hp=(r.pie||[]).reduce((a,b)=>a+b[1],0)>0,hb=(r.bar||[]).length>0;if(!hp&&!hb)return '';return '<div class="g2 mt">'+(hp?'<section class="pn"><div class="hd"><b>'+esc(r.pl||'Distribution')+'</b><span class="mu">Pie chart</span></div><div class="pb"><canvas id="cp"></canvas></div></section>':'')+(hb?'<section class="pn"><div class="hd"><b>'+esc(r.bl||'Breakdown')+'</b><span class="mu">Bar graph</span></div><div class="pb"><canvas id="cb"></canvas></div></section>':'')+'</div>'}
+function fld(f){const val=((RES._in||{})[cur]||{})[f.k],v=val==null?(f.d!=null?f.d:''):val,id='f_'+f.k;let h;
+if(f.t==='loc')h='<div class="row" style="margin-top:8px"><button class="b s" type="button" onclick="gl()">Use my current location</button></div>';
+else if(f.t==='note')h='<p class="note">'+esc(f.l)+'</p>';
+else h='<label for="'+id+'">'+esc(f.l)+'</label>'+(f.t==='ta'?'<textarea id="'+id+'" spellcheck="false" oninput="lc()" placeholder="'+esc(f.s)+'">'+esc(v)+'</textarea>':f.t==='sel'?'<select id="'+id+'" onchange="am()">'+f.o.map((o,i)=>{const ov=f.vals?f.vals[i]:i;return '<option value="'+ov+'"'+(String(v)===String(ov)?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>':'<input id="'+id+'"'+(f.t==='pw'?' type="password" autocomplete="off" spellcheck="false"':'')+' value="'+esc(v)+'">');
+return '<div class="ff"'+(f.m?' data-m="'+f.m+'"':'')+'>'+h+'</div>'}
+function am(){const m=$('#f_mode');if(!m)return;document.querySelectorAll('.ff[data-m]').forEach(e=>{e.style.display=e.dataset.m.split(',').includes(m.value)?'':'none'})}
+
+function lc(){const e=$('#lc');if(!e)return;let n=0;document.querySelectorAll('#in textarea').forEach(t=>n+=t.value?t.value.split('\n').length:0);e.textContent=n+' lines'}
+function heat(){return '<div class="hm"><span></span>'+SEV.map(k=>'<b>'+k+'</b>').join('')+SEC.filter(s=>s.f).map(s=>{const r=RES[s.id];return '<span class="hl" title="'+esc(s.n)+'">'+esc(s.n.split(' (')[0])+'</span>'+SEV.map(k=>{const v=r?(r.sev[k]||0):-1;return '<i class="'+(v<0?'na':'')+'" style="--c:'+SC[k]+';--a:'+(v<0?0:Math.min(1,.2+v*.2))+'">'+(v<0?'·':v)+'</i>'}).join('')}).join('')+'</div>'}
+function page(){const s=S0(),g=GR.find(x=>x[1].includes(cur))[0],inp=(RES._in||{})[cur],dn=!!RES[cur];FLT='All';GS.rx=cur==='attack'?.95:.35;$('#app').style.setProperty('--cy',TH[cur][0]);
+$('#bc').innerHTML='Console<em>/</em>'+g+'<em>/</em><b>'+esc(s.n)+'</b>';
+let h='<div class="pt"><h2>'+esc(s.n)+'</h2><p class="sub">'+s.d+'</p></div>'+why();if(cur==='dev')h+=meP();
+if(s.f){const st=[(inp||dn)?'ok':'on',dn?'ok':inp?'on':'',dn?'ok':''],sl=[['Input','Paste data or load a sample'],['Analyze','Runs in this browser'],['Output','Diagram, findings, tables']];
+h+='<ol class="steps">'+sl.map((x,i)=>'<li class="'+st[i]+'"><i>'+(st[i]==='ok'?'✓':i+1)+'</i><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></li>').join('')+'</ol>';
+h+='<section class="pn" id="in"><div class="hd"><b>Input</b><span class="mu" id="lc"></span></div><div class="pb"><div class="'+(s.id==='comp'?'g2':'')+'">'+s.f.map(fld).join('')+'</div><div class="row"><button class="b" id="rb" onclick="run()">Run analysis</button><button class="b s" onclick="smp()">Load sample input</button><button class="b s" onclick="clr()">Clear results</button></div><div id="er"></div></div></section>'}
+$('#main').innerHTML=h+'<div id="out" style="margin-top:14px"></div>';
+document.querySelectorAll('#nav button').forEach(b=>{const id=b.dataset.i,r=RES[id];b.classList.toggle('on',id===cur);b.querySelector('i').className=(r||id==='dash')?'d':'';const bd=b.querySelector('.bd'),k=r&&r.sev?SEV.reduce((a,x)=>a+(r.sev[x]||0),0):0;bd.textContent=k||'';bd.className='bd'+(r&&r.sev&&r.sev.High?' h':'')});
+if(RES[cur]||!s.f)show();else{VIEW=null;$('#out').innerHTML='<section class="pn em"><div class="rd"></div><div><b>Awaiting input</b><p class="sub">Paste your data above or load sample input, then run the analysis. The 3D diagram, findings, tables and charts (where they fit) appear here.</p></div></section>'}lc();am()}
+function show(){const s=S0(),r=s.f?RES[cur]:s.run({});VIEW={r,l:s.lay};ACC=TH[cur][0];const on3=TD3.includes(cur)||S3[cur],n=sevN(r),ran=SEC.filter(x=>x.f&&RES[x.id]).length,na=cur==='dash'&&!ran,ri=Math.min(100,n.High*18+n.Medium*7+n.Low*2),rc=ri>=55?SC.High:ri>=25?SC.Medium:SC.Pass,rows=(r.t||[]).map((f,i)=>[f[0],f[1],i]).filter(f=>FLT==='All'||f[0]===FLT),lg=(RES._log||[]).slice(-8).reverse();
+const K=(l,v,c)=>'<div class="k" style="--c:'+c+'"><b>'+v+'</b><span>'+l+'</span></div>';
+$('#out').innerHTML='<div class="kp"><div class="k g" style="--c:'+rc+'"><div class="gauge" style="--v:'+(na?0:ri)+'" data-v="'+(na?'–':ri)+'"></div><div><span>Risk index</span><small>Weighted from the findings listed here. Not a full assessment.</small></div></div>'+K('High severity',n.High,SC.High)+K('Medium severity',n.Medium,SC.Medium)+K('Low severity',n.Low,SC.Low)+K(r.kp?r.kp[0]:'Nodes mapped',r.kp?r.kp[1]:(r.nodes||[]).length,SC.Info)+'</div>'
++'<div class="wk v'+(on3?TH[cur][2]:2)+'">'+(on3?'<section class="pn"><div class="hd"><b>3D diagram</b><span class="mu">Drag to rotate, click a node to explain it'+(TD3.includes(cur)?'':' · <a href="#" onclick="S3[cur]=0;show();return false">hide</a>')+'</span></div><div class="vz" data-bg="'+TH[cur][1]+'"><canvas id="c3" aria-label="3D diagram"></canvas><div class="hud">'+esc(s.lt)+'</div></div></section>':'')
++'<section class="pn"><div class="hd"><b>Findings</b>'+(on3?'':'<button class="ch on" onclick="S3[cur]=1;show()">Open 3D view</button>')+'<span class="chs">'+['All',...SEV].map(k=>'<button class="ch'+(FLT===k?' on':'')+'" onclick="FLT=\''+k+'\';show()">'+k+(k==='All'?'':' '+n[k])+'</button>').join('')+'</span></div><div class="fl">'+(rows.length?rows.map(([a,b,ix])=>'<div class="fr" tabindex="0" onclick="fd('+ix+')" onkeydown="if(event.key===\'Enter\')fd('+ix+')"><span class="sv" style="--c:'+(SC[a]||SC.Info)+'">'+a+'</span><span>'+esc(b)+'</span></div>').join(''):'<div class="fr mu">No findings at this severity.</div>')+(r.x||'')+'</div></section></div>'
++tbl(r)+chartsHtml(r)
++'<div class="g2 mt">'+(r.zn&&r.zn.length?zp(r.zn):'')+(cur==='dash'||cur==='rep'?'<section class="pn"><div class="hd"><b>Severity heatmap</b><span class="mu">· = not analyzed yet</span></div><div class="pb">'+heat()+'</div></section>':'')+'<section class="pn"><div class="hd"><b>Analysis log</b><span class="mu">This session</span></div><div class="lg">'+(lg.length?lg.map(l=>'<span>'+l[0]+'</span>  '+esc(l[1])+' · '+esc(l[2])).join('\n'):'No analyses run yet.')+'</div></section></div>';
+pie('#cp',r.pie||[]);bar('#cb',r.bar||[])}
+async function run(){const id=cur,s=S0(),v={};s.f.forEach(f=>{const e=$('#f_'+f.k);v[f.k]=e?e.value:''});const keep={};s.f.forEach(f=>{if(!f.ns&&f.t!=='note'&&f.t!=='loc')keep[f.k]=v[f.k]});(RES._in=RES._in||{})[id]=keep;
+const bt=$('#rb');if(bt){bt.disabled=true;bt.innerHTML='<span class="ld"></span>Running'}
+try{if(s.id!=='comp'&&!Object.values(v).some(a=>a.trim()))throw Error('Add input first, or press Load sample input.');const r=await s.run(v);r.sev={};r.t.forEach(f=>r.sev[f[0]]=(r.sev[f[0]]||0)+1);RES[id]=r;
+const k=SEV.reduce((a,x)=>a+(r.sev[x]||0),0);(RES._log=RES._log||[]).push([new Date().toLocaleTimeString([],{hour12:false}),s.n,'analysis complete, '+k+' finding'+(k===1?'':'s')+(r.sev.High?' ('+r.sev.High+' high)':'')]);RES._log=RES._log.slice(-50);sv();if(cur===id)page()}
+catch(e){if(cur===id){const er=$('#er');if(er)er.innerHTML='<div class="msg">'+esc(e.message)+'</div>';if(bt){bt.disabled=false;bt.textContent='Run analysis'}}}}
+function smp(){S0().f.forEach(f=>{const e=$('#f_'+f.k);if(e&&!f.ns&&f.s!=null)e.value=f.s});lc();am()}
+function clr(){delete RES[cur];sv();page()}
+function gl(){const er=$('#er');if(!navigator.geolocation){er.innerHTML='<div class="msg">This browser cannot share its location.</div>';return}navigator.geolocation.getCurrentPosition(p=>{$('#f_lat').value=p.coords.latitude.toFixed(4);$('#f_lon').value=p.coords.longitude.toFixed(4);er.innerHTML=''},e=>{er.innerHTML='<div class="msg">Could not get your location ('+esc(e.message)+'). Type the latitude and longitude instead.</div>'},{timeout:10000})}
+// device detector
+const PRIV=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|169\.254\.)/,SVC={21:'FTP',22:'SSH',23:'Telnet',445:'SMB',554:'RTSP video',3389:'RDP',5900:'VNC',3306:'MySQL',5432:'PostgreSQL',27017:'MongoDB',6379:'Redis',9200:'Elasticsearch'},PS={23:'High',3389:'High',445:'High',5900:'High',21:'Medium',554:'Medium',3306:'Medium',5432:'Medium',27017:'Medium',6379:'Medium',9200:'Medium'};
+const DT=(n,p)=>/router|gateway|\bgw\b|modem|\bap\b/i.test(n)?'Router':/cam|rtsp|dvr|nvr/i.test(n)||p.includes(554)?'Camera':/print/i.test(n)||p.includes(9100)||p.includes(631)?'Printer':/tv|cast|echo|alexa|iot|sensor|plug|bulb/i.test(n)||p.includes(8008)?'IoT':/nas|server|srv|db|sql|vpn/i.test(n)||p.some(x=>[22,445,3306,5432,27017,6379,9200].includes(x))?'Server':/phone|android|pixel|tablet/i.test(n)?'Phone':/pc|laptop|desktop|mac|book/i.test(n)?'Computer':'Unknown';
+function nfo(){const c=navigator.connection||{},u=navigator.userAgent||'',ua=navigator.userAgentData;return[['Status',navigator.onLine?'Online':'Offline'],['Link type',c.type||c.effectiveType||'not reported'],['Downlink',c.downlink!=null?c.downlink+' Mbps':'not reported'],['Round trip',c.rtt!=null?c.rtt+' ms':'not reported'],['Data saver',c.saveData?'On':'Off'],['Platform',String((ua&&ua.platform)||navigator.platform||'unknown')],['Browser',/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'other'],['CPU threads',navigator.hardwareConcurrency||'not reported'],['Memory',navigator.deviceMemory?'at least '+navigator.deviceMemory+' GB':'not reported'],['Screen',screen.width+' × '+screen.height],['Time zone',Intl.DateTimeFormat().resolvedOptions().timeZone],['Language',navigator.language]]}
+function meP(){return '<section class="pn" style="margin-top:14px"><div class="hd"><b>This device</b><span class="mu">Read live from your browser</span></div><div class="me">'+nfo().map(([a,b])=>'<div><span>'+a+'</span><b>'+esc(b)+'</b></div>').join('')+'</div><div class="pb mu">A web page cannot scan the air around you or list other devices, because browsers block it. Get the list from a source that can: your router’s connected-devices page, or run <code>arp -a</code>, <code>ip neigh</code> or <code>nmap -sn 192.168.1.0/24</code> and paste the result below. Add an area as a fourth field to count devices per room or site.</div></section>'}
+function netp(){const e=$('#np');if(!e)return;const c=navigator.connection||{},on=navigator.onLine;e.className='pill'+(on?'':' off');e.innerHTML='<i></i>'+(on?'Online':'Offline')+(c.effectiveType?' · '+c.effectiveType:'')+(c.rtt!=null?' · '+c.rtt+' ms':'')}
+addEventListener('online',netp);addEventListener('offline',netp);if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',netp);netp();
+SEC.push({id:'dev',n:'Device Detector',d:'See which devices are on your network and how exposed they are. Your own device is read live from the browser. Other devices come from a list you paste: a router client list, arp -a output, or lines like name, ip, ports.',lay:'iso',lt:'Network map: green = clear, orange or red = exposed port or public address',f:[ta('in','Network devices (one per line)','router, 192.168.1.1, 80;443, Server room\nlaptop-ravi, 192.168.1.12, , Office\ncam-7, 192.168.1.40, 80;554;23, Entrance\nprinter-hall, 192.168.1.55, 9100;631, Office\nnas, 192.168.1.60, 445;22, Server room\n192.168.1.77  aa-bb-cc-dd-ee-ff  dynamic\n? (192.168.1.90) at 3a:5f:11:22:33:44 on en0\nsmart-tv, 192.168.1.101, 8008, Lounge\nvpn-edge, 203.0.113.9, 443;3389, Server room')],run:v=>{const D=[];v.in.split('\n').forEach(l=>{l=l.trim();if(!l||l[0]==='#')return;const ip=(l.match(/\b(\d{1,3}(?:\.\d{1,3}){3})\b/)||[])[1];if(!ip||ip.split('.').some(o=>+o>255))return;const mac=(l.match(/\b[0-9a-f]{2}([:-])(?:[0-9a-f]{2}\1){4}[0-9a-f]{2}\b/i)||[])[0]||'',parts=l.split(',').map(s=>s.trim()),pm=l.match(/ports?\s*[:=]\s*([\d;, ]+)/i);let ports=[],nm='';
+if(pm)ports=pm[1].split(/[;, ]+/).filter(Boolean).map(Number);else parts.forEach(p=>{if(/^\d+(\s*;\s*\d+)*$/.test(p))ports=p.split(/\s*;\s*/).map(Number)});
+if(parts.length>1)nm=parts.slice(0,3).find(p=>p&&!p.includes(ip)&&!/^[\d;\s]+$/.test(p)&&p!==mac)||'';else nm=l.replace(ip,' ').replace(mac,' ').replace(/[()?]/g,' ').split(/\s+/).find(w=>/^[a-z][\w.-]*$/i.test(w)&&!/^(at|on|dynamic|static|ports?|en\d|eth\d|wlan\d)$/i.test(w))||'';
+D.push({nm,n:nm||ip,ip,mac,ports,ty:DT(nm,ports),pub:!PRIV.test(ip),sv:'Pass',zone:(parts.length>3?parts[3]:((l.match(/zone\s*[:=]\s*([\w ]+)/i)||[])[1]||'')).trim()||'Unassigned'})});
+if(!D.length)throw Error('No devices found. Each line needs an IPv4 address, for example: cam-7, 192.168.1.40, 80;554');
+const t=[],c=navigator.connection||{},rk={Pass:0,Low:1,Medium:2,High:3},up=(d,s)=>{if(rk[s]>rk[d.sv])d.sv=s},pc={},seen={},sm={};
+t.push(['Info',D.length+' devices in your list, plus this one ('+(navigator.onLine?'online':'offline')+(c.effectiveType?', '+c.effectiveType:'')+(c.rtt!=null?', about '+c.rtt+' ms round trip':'')+'). Device types are guessed from names and ports.']);
+D.forEach(d=>{d.ports.forEach(p=>{pc[p]=(pc[p]||0)+1;if(PS[p]){t.push([PS[p],d.n+' ('+d.ip+') has '+(SVC[p]||'service')+' open on port '+p+'.']);up(d,PS[p])}});
+if(d.pub){t.push(['Medium',d.n+' uses public address '+d.ip+'; it may be reachable directly from the internet.']);up(d,'Medium')}
+if(d.ty==='Unknown'&&!d.nm){t.push(['Low',d.ip+' has no hostname and no recognizable ports. Confirm that it belongs to you.']);up(d,'Low')}
+if(d.mac&&/^.[26ae]/i.test(d.mac))t.push(['Info',d.n+' uses a private (randomized) MAC address, common on phones and laptops.']);
+if(seen[d.ip])t.push(['Medium','IP '+d.ip+' appears more than once; check for a conflict.']);seen[d.ip]=1;if(d.mac){if(sm[d.mac])t.push(['Low','MAC '+d.mac+' is listed under more than one IP.']);sm[d.mac]=1}});
+const gw=D.find(d=>d.ty==='Router'),others=D.filter(d=>d!==gw),col=s=>s==='High'?SC.High:s==='Medium'?SC.Medium:s==='Low'?SC.Low:SC.Pass,nodes=[{n:gw?gw.n:'Gateway',c:gw?col(gw.sv):SC.Info,lv:0},{n:'This device',c:SC.Info,lv:1},...others.map(d=>({n:d.n.slice(0,14),c:col(d.sv),lv:1}))];
+return{nodes,edges:nodes.slice(1).map((_,i)=>[0,i+1]),t,pie:cnt(D,d=>d.ty),pl:'Devices by type (guessed)',bar:Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([p,n])=>['port '+p+(SVC[p]?' '+SVC[p].split(' ')[0]:''),n]),bl:'Devices per open port',kp:['Devices found',D.length+1],zn:cnt(D,d=>d.zone).sort((a,b)=>b[1]-a[1]),tbs:[{t:'Devices on the network',h:['Device','IP address','Type (guessed)','MAC','Open ports','Area','Risk'],rows:D.map(d=>[d.n,d.ip,d.ty,d.mac||'-',d.ports.join(';')||'-',d.zone,d.sv])}]}}});
+// attack path
+SEC.push({id:'attack',n:'Attack Path Analysis',d:'Describe how your systems connect and which assets matter most. APIShield finds every route an attacker could take from your entry points to your critical assets, scores and ranks each route, and shows the chokepoints that cut the most routes.',lay:'attack',lt:'Shield = protected assets · red triangle = entry point · red = high-risk path · orange = other path · green = no route · cyan = not on a path',
+f:[ta('ed','Connections: a > b means "a can reach b"','internet > web-gateway\ninternet > admin-portal\nweb-gateway > auth-service\nweb-gateway > orders-api\nadmin-portal > orders-api\nadmin-portal > user-db\norders-api > orders-db\nauth-service > user-db\norders-api > payment-service\npayment-service > card-vault'),
+ta('as','Assets: name | weakness (none, low, medium, high) | criticality (1 to 5)','internet | none | 1\nweb-gateway | medium | 2\nadmin-portal | high | 3\nauth-service | low | 3\norders-api | high | 3\norders-db | medium | 5\nuser-db | medium | 5\npayment-service | medium | 4\ncard-vault | low | 5'),
+{k:'en',l:'Entry points (comma separated)',t:'in',s:'internet',d:'internet'},
+{k:'tg',l:'Critical asset threshold: assets with this criticality or higher are the targets (1 to 5)',t:'in',s:'4',d:'4'}],
+run:v=>{const W={none:.1,low:.3,medium:.6,high:.9},E=[],nm=new Set(),A={};
+v.ed.split('\n').forEach(l=>{l=l.trim();if(!l||l[0]==='#')return;const m=l.match(/^([^\s>|]+)\s*>\s*([^\s>|]+)$/);if(!m)throw Error('Cannot read connection: '+l+'  (use: from > to)');E.push([m[1],m[2]]);nm.add(m[1]);nm.add(m[2])});
+if(!E.length)throw Error('Add connections such as: web-gateway > orders-api');
+v.as.split('\n').forEach(l=>{l=l.trim();if(!l||l[0]==='#')return;const p=l.split('|').map(s=>s.trim());if(p.length<3)throw Error('Asset line needs: name | weakness | criticality  ('+l+')');const w=p[1].toLowerCase(),c=+p[2];if(!(w in W))throw Error('Weakness must be none, low, medium or high: '+l);if(!(c>=1&&c<=5))throw Error('Criticality must be 1 to 5: '+l);A[p[0]]={w,c};nm.add(p[0])});
+const ns=[...nm],ent=v.en.split(',').map(s=>s.trim()).filter(Boolean);if(!ent.length)throw Error('Name at least one entry point, for example: internet');ent.forEach(e=>{if(!nm.has(e))throw Error('Entry point "'+e+'" does not appear in your connections or assets.')});
+const th=Math.min(5,Math.max(1,Math.round(+v.tg||4))),g=x=>A[x]||{w:'medium',c:1},tgt=ns.filter(x=>g(x).c>=th&&!ent.includes(x));
+if(!tgt.length)throw Error('No asset has criticality '+th+' or higher. Raise an asset criticality or lower the threshold.');
+const out={};E.forEach(([a,b])=>(out[a]=out[a]||[]).push(b));
+const P=[];let capped=false;const dfs=(n,path)=>{if(P.length>=400){capped=true;return}if(tgt.includes(n)&&path.length>1)P.push(path.slice());if(path.length>=8)return;(out[n]||[]).forEach(m=>{if(!path.includes(m)){path.push(m);dfs(m,path);path.pop()}})};ent.forEach(e=>dfs(e,[e]));
+P.forEach((p,i)=>{let lk=1;p.slice(1).forEach(n=>lk*=W[g(n).w]);const tv=g(p[p.length-1]).c/5;P[i]={path:p,lk,tv,score:Math.round(lk*tv*100)}});
+P.sort((a,b)=>b.score-a.score||a.path.length-b.path.length);const sv_=s=>s>=40?'High':s>=15?'Medium':'Low';
+const t=[['Info',ent.length+' entry point'+(ent.length>1?'s':'')+', '+ns.length+' assets, '+tgt.length+' critical asset'+(tgt.length>1?'s':'')+', '+P.length+' attack path'+(P.length===1?'':'s')+' found'+(capped?' (search stopped at 400)':'')+'. Score = chance of passing every hop (weakness none 10%, low 30%, medium 60%, high 90%) × target criticality ÷ 5.']];
+P.slice(0,10).forEach(p=>t.push([sv_(p.score),'Attack path (score '+p.score+'): '+p.path.join(' → ')]));
+if(P.length>10)t.push(['Info',(P.length-10)+' lower-ranked paths are in the table below.']);
+P.filter(p=>p.path.length===2).slice(0,5).forEach(p=>t.push(['High','Critical asset "'+p.path[1]+'" is directly reachable from entry point "'+p.path[0]+'".']));
+const cc={};P.forEach(p=>p.path.slice(1,-1).forEach(n=>cc[n]=(cc[n]||0)+1));const ch=Object.entries(cc).filter(c=>c[1]>=2).sort((a,b)=>b[1]-a[1]);
+ch.slice(0,3).forEach(([n,c])=>t.push(['Info','Chokepoint: "'+n+'" is on '+c+' of '+P.length+' paths ('+Math.round(c/P.length*100)+'%). Hardening it cuts all of those paths.']));
+const reach=x=>P.filter(p=>p.path[p.path.length-1]===x);tgt.filter(x=>!reach(x).length).forEach(x=>t.push(['Pass','Critical asset "'+x+'" has no route from the entry points in this model.']));
+const unl=ns.filter(x=>!A[x]&&!ent.includes(x));if(unl.length)t.push(['Info',unl.length+' asset'+(unl.length>1?'s are':' is')+' not in your asset list, so '+(unl.length>1?'they were':'it was')+' assumed medium weakness, criticality 1: '+unl.join(', ')+'.']);
+if(!P.length)t.splice(1,0,['Pass','No route from the entry points to any critical asset in this model.']);
+const d={},kids={};ent.forEach(e=>{d[e]=0;kids[e]=[]});const q=[...ent];while(q.length){const x=q.shift();(out[x]||[]).forEach(m=>{if(!(m in d)){d[m]=d[x]+1;(kids[x]=kids[x]||[]).push(m);kids[m]=[];q.push(m)}})}
+const mx=Math.max(1,...Object.values(d)),ang={},lf={},lv=x=>lf[x]||(lf[x]=kids[x].length?kids[x].reduce((a,c)=>a+lv(c),0):1);
+const place=(x,a0,a1)=>{ang[x]=(a0+a1)/2;let c=a0;const tot=kids[x].reduce((a,k)=>a+lv(k),0);kids[x].forEach(k=>{const w=(a1-a0)*lv(k)/tot;place(k,c,c+w);c+=w})};
+const etot=ent.reduce((a,e)=>a+lv(e),0);let ca=ent.length===1?-4.7124:-1.5708;ent.forEach(e=>{const w=6.2832*lv(e)/etot;place(e,ca,ca+w);ca+=w});
+const lost=ns.filter(x=>!(x in d));lost.forEach((x,i)=>ang[x]=i/lost.length*6.2832);
+const hot=P.filter((p,i)=>p.score>=40||i<3),onH=new Set(),onA=new Set(),he=[];hot.forEach(p=>{p.path.forEach(n=>onH.add(n));p.path.slice(1).forEach((n,i)=>{const k=ns.indexOf(p.path[i])+'>'+ns.indexOf(n);if(!he.includes(k))he.push(k)})});P.forEach(p=>p.path.forEach(n=>onA.add(n)));
+const nodes=ns.map(x=>{const rd=ent.includes(x)?1.3:(x in d)?Math.max(.4,1.3-.9*d[x]/mx):1.55,k=ent.includes(x)?'entry':tgt.includes(x)?'target':'mid',rc=reach(x).length;
+return{n:x,k,x:Math.cos(ang[x])*rd,z:Math.sin(ang[x])*rd,c:k==='entry'?SC.High:k==='target'?(rc?(onH.has(x)?SC.High:SC.Medium):SC.Pass):onH.has(x)?SC.High:onA.has(x)?SC.Medium:SC.Info}});
+const hi=P.filter(p=>p.score>=40).length;
+return{nodes,edges:E.map(e=>[ns.indexOf(e[0]),ns.indexOf(e[1])]),he,shield:hi?[SC.High,hi+' CRITICAL PATH'+(hi>1?'S':'')]:P.length?[SC.Medium,P.length+' PATH'+(P.length>1?'S':'')+' EXIST']:[SC.Pass,'NO ATTACK PATH'],t,kp:['Attack paths',P.length],
+bar:P.slice(0,8).map((p,i)=>['#'+(i+1)+' '+p.path[p.path.length-1],p.score]),bl:'Risk score of the top paths (0 to 100)',
+tbs:[{t:'Ranked attack paths',h:['Rank','Severity','Entry','Route','Hops','Chance','Target value','Score'],rows:P.slice(0,25).map((p,i)=>[i+1,sv_(p.score),p.path[0],p.path.join(' → '),p.path.length-1,Math.round(p.lk*100)+'%',g(p.path[p.path.length-1]).c+'/5',p.score])},
+{t:'Chokepoints (fix these first)',h:['Asset','Paths through it','Share of paths','Weakness','Suggested action'],rows:ch.slice(0,8).map(([n,c])=>[n,c,Math.round(c/P.length*100)+'%',g(n).w,g(n).w==='high'||g(n).w==='medium'?'Patch or harden it; it is weak and shared by many paths.':'Add authentication or network segmentation in front of it.'])},
+{t:'Critical assets',h:['Asset','Criticality','Routes to it','Best score','Status'],rows:tgt.map(x=>{const R=reach(x);return[x,g(x).c+'/5',R.length,R.length?R[0].score:0,R.length?sv_(R[0].score):'Pass']})}].filter(tb=>tb.rows.length)}}});
+
+// explain, drawer, 3D opt-in
+let sx=0,sy=0;const TD3=['dash','dev','disc','geo','vuln','dep','traffic','attack'],S3={};
+const WHY={dash:['Combines every section you have analyzed into one risk picture.','You see what needs attention first, in one place.','Nothing. Run the other sections and this page fills in.'],
+dev:['Lists the devices on your network from your router list or arp -a, then flags risky open ports and public addresses.','Unknown or exposed devices such as cameras, printers and servers are common entry points for attackers.','A device list: name, IP, ports and an optional area.'],
+disc:['Maps the API endpoints found in an OpenAPI file or a simple list.','You cannot protect endpoints you do not know exist.','OpenAPI JSON, or lines like GET /users auth.'],
+geo:['Plots your internet-facing assets by country and flags sensitive ports.','Exposed admin and database ports are scanned by attackers all day.','Asset name, country code and ports.'],
+vuln:['Runs static checks on the spec: HTTPS, missing auth, object-ID paths, sensitive paths.','Finds common API weaknesses before attackers do, without sending any request.','OpenAPI JSON or an endpoint list.'],
+auth:['Checks authentication settings such as token lifetime, MFA, algorithm and password rules.','Weak authentication is the most direct route to account takeover.','Settings as key: value lines.'],
+authz:['Reviews roles and permissions for wildcards and over-privilege.','Shows how much damage one compromised role could do.','Roles as role: perm, perm.'],
+traffic:['Reads access-log lines and computes error rate, p95 latency and failing endpoints.','Error spikes and slow endpoints often point to abuse, attacks or broken releases.','Log lines: METHOD /path status ms.'],
+dep:['Models service dependencies and the blast radius when one service fails.','Shows which services fall together and exposes circular dependencies.','Lines like orders > payments, plus the service to fail.'],
+supply:['Checks package versions for unpinned, floating or remote dependencies.','Packages that can change under you are how supply-chain attacks land.','Package lines like express@4.17.1.'],
+secrets:['Finds keys, tokens and private keys in code or config and shows them masked.','Leaked secrets are picked up by automated scanners within minutes.','Code or config text.'],
+comp:['Self-assessment against the OWASP API Security Top 10.','Shows which known risk categories still have no controls.','Choose None, Partial or Full for each risk.'],
+debt:['Scores open issues by severity times days open.','Turns a pile of old issues into a ranked fix order.','Lines like: title | severity | days open.'],
+attack:['Finds every route an attacker could take from your entry points to your critical assets, scores each route and shows the chokepoints that cut the most routes.','Small weaknesses look harmless alone. Chained together they become a breach, and this shows the chain.','Connections (a > b), assets with weakness and criticality, and your entry points.'],
+rep:['Summarizes every finding and exports a CSV.','Gives your team or manager one document to act on.','Nothing. Run the sections first.']};
+const EXP=[[/telnet|port 23\b/i,'Telnet sends logins in clear text, so anyone on the path can read them.','Turn Telnet off and use SSH. Block port 23 at the router.'],
+[/RDP|3389/,'Exposed remote desktop is one of the most attacked services and a common ransomware entry.','Close it to the internet. Use a VPN and strong authentication.'],
+[/SMB|445/,'SMB file sharing has a long history of wormable bugs and credential theft.','Block 445 from outside the local network and patch hosts.'],
+[/VNC|5900/,'VNC often runs with weak or no passwords and gives full screen control.','Disable it or tunnel it through a VPN with a strong password.'],
+[/FTP|port 21\b/i,'FTP sends credentials unencrypted.','Switch to SFTP or FTPS.'],
+[/RTSP|554/,'Open video streams often use default credentials, so cameras get hijacked.','Change default passwords, update firmware and keep cameras off the internet.'],
+[/public address/i,'A public IP can be reached from anywhere unless a firewall blocks it.','Put the device behind a firewall or NAT and expose only what is needed.'],
+[/randomized MAC/i,'Phones and laptops randomize their hardware address for privacy. It is normal.','Nothing to fix. Identify the device by name instead of MAC.'],
+[/no hostname|unidentified/i,'Devices you cannot name may be guests or something that should not be there.','Check your router’s client list and remove anything you do not recognize.'],
+[/No authentication|auth/i,'Without authentication anyone can call the endpoint.','Require a token or key and test the endpoint without credentials.'],
+[/BOLA|ownership/i,'If the API trusts an ID in the URL, users can read other users’ objects.','Check on the server that the caller owns the object for every request.'],
+[/HTTPS|TLS/i,'Without TLS, traffic can be read or changed on the way.','Redirect everything to HTTPS and enable HSTS.'],
+[/wildcard|high-privilege|over-priv/i,'Broad permissions mean a stolen account can do far more damage.','Grant the smallest set of permissions each role needs.'],
+[/line \d+|secret|key|token/i,'A leaked secret gives direct access until it is rotated.','Revoke and rotate it, then remove it from code history.'],
+[/pin an exact version|floating|unpinned/i,'Unpinned packages can silently pull a newer, possibly malicious version.','Pin exact versions and use a lockfile.'],
+[/rate limit|429/i,'Without rate limits, attackers can brute-force logins or overload the API.','Add rate limits and return 429 when exceeded.'],
+[/Circular/i,'A loop of dependencies makes failures spread and restarts hard.','Break the cycle with a queue or a shared lower layer.'],
+[/over the 30-day|days/i,'Issues left open for a long time are the ones that get exploited.','Fix the oldest high-severity issues first.']],
+DEF={High:['Treat this as urgent. It can lead directly to unauthorized access or data loss.','Fix it first, then run the analysis again to confirm it is gone.'],Medium:['A real weakness that becomes serious when combined with others.','Schedule a fix soon and re-run the analysis.'],Low:['A minor issue or hardening step.','Fix it when convenient.'],Info:['Context for the other findings. Nothing to fix.',''],Pass:['This check passed.','']};
+EXP.unshift([/Attack path/,'Each hop in this path is a place an attacker can pivot from one system to the next. The score multiplies the chance of getting through every hop by the value of the target.','Break the path at its weakest or most shared hop: add authentication or segmentation, or patch that asset. Then re-run to confirm the path is gone.'],[/Chokepoint/,'This asset sits on many routes to your critical assets, so hardening it removes many paths at once.','Fix this first: patch it, require authentication, or restrict who can reach it.'],[/directly reachable/,'A critical asset linked straight to an entry point has no layer of defence in between.','Put a gateway, authentication or network segmentation in front of it.'],[/indexed by Shodan/,'Shodan counts services it has seen on the internet. It is a lower bound, and every open port counts as one service.','Use the port table to find sensitive services, then check them with the asset owners.']);
+const dr=h=>{const d=$('#dr');d.innerHTML='<button class="b s x" onclick="dc()">Close</button>'+h;d.classList.add('open')},dc=()=>$('#dr').classList.remove('open');
+function why(){const w=WHY[cur]||[];return '<div class="why">'+['What it does','Why use it','What to provide'].map((l,i)=>'<div><b>'+l+'</b><p>'+esc(w[i]||'')+'</p></div>').join('')+'</div>'}
+function fd(i){const f=VIEW.r.t[i],e=EXP.find(x=>x[0].test(f[1]))||[0,...(DEF[f[0]]||DEF.Info)],sv=f[0];dr('<span class="sv" style="--c:'+(SC[sv]||SC.Info)+'">'+sv+'</span><h3>'+esc(f[1])+'</h3><h4>Why it matters</h4><p>'+esc(e[1])+'</p>'+(e[2]?'<h4>What to do</h4><p>'+esc(e[2])+'</p>':'')+'<h4>Found in</h4><p>'+esc(S0().n)+'</p>')}
+function pick(ev){const c=$('#c3');if(!c||!VIEW||!VIEW.hit)return;const b=c.getBoundingClientRect(),px=ev.clientX-b.left,py=ev.clientY-b.top;let best=null,bd=26;VIEW.hit.forEach(([x,y,i])=>{const d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=i}});if(best==null)return;const o=VIEW.r.nodes[best],rel=(VIEW.r.t||[]).filter(f=>f[1].includes(o.n)||o.n.length>3&&f[1].includes(o.n.slice(0,10)));
+dr('<span class="sv" style="--c:'+(o.c||SC.Info)+'">Selected</span><h3>'+esc(o.n)+'</h3><h4>'+(rel.length?'Findings that mention it':'Findings')+'</h4>'+(rel.length?rel.map(f=>'<p style="margin-bottom:8px"><span class="sv" style="--c:'+(SC[f[0]]||SC.Info)+'">'+f[0]+'</span> '+esc(f[1])+'</p>').join(''):'<p>No finding mentions this item.</p>')+'<h4>Why it is mapped</h4><p>'+esc(WHY[cur]?WHY[cur][1]:'')+'</p>')}
+function zp(z){const mx=Math.max(...z.map(a=>a[1]));return '<section class="pn"><div class="hd"><b>Devices by area</b><span class="mu">From the area field in your list</span></div><div class="pb">'+z.map(([a,n])=>'<div class="zb"><span class="hl">'+esc(a)+'</span><i style="width:'+Math.max(6,n/mx*100)+'%"></i><b>'+n+'</b></div>').join('')+'</div></section>'}
+GR.forEach(([g,ids])=>{const d=document.createElement('div');d.className='gr';d.innerHTML='<div class="gl">'+g+'</div>';ids.forEach(id=>{const s=SEC.find(x=>x.id===id),b=document.createElement('button');b.dataset.i=id;b.innerHTML='<i></i><span class="nm">'+esc(s.n.split(' (')[0].replace(' & Permission Blast Radius',' & Blast Radius'))+'</span><span class="bd"></span>';b.onclick=()=>{cur=id;page();scrollTo(0,0)};d.appendChild(b)});$('#nav').appendChild(d)});
+setInterval(()=>{const e=$('#clk');if(e)e.textContent=new Date().toLocaleTimeString([],{hour12:false})},1000);
+page();
+</script>
+<script>
+/* ===== APIShield authentication layer ===== */
+(()=>{
+"use strict";
+/* Fill these in to switch from local mode to real Supabase authentication.
+   The anon key is public by design (never put a service_role key here). */
+const CFG={SUPABASE_URL:"",SUPABASE_ANON_KEY:"",POST_LOGIN_URL:""};
+
+const R=document.documentElement,q=s=>document.querySelector(s),au=q('#au');
+const UK='apishield.auth.users',SK='apishield.auth.session';
+const rd=(s,k)=>{try{return JSON.parse(s.getItem(k))}catch(e){return null}};
+const wr=(s,k,v)=>{try{s.setItem(k,JSON.stringify(v))}catch(e){}};
+const rm=(s,k)=>{try{s.removeItem(k)}catch(e){}};
+const b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,MB=/^\+?\d{10,14}$/,clean=m=>m.replace(/[\s\-()]/g,'');
+const score=p=>[p.length>=8,/[a-z]/.test(p),/[A-Z]/.test(p),/\d/.test(p),/[^A-Za-z0-9]/.test(p)].filter(Boolean).length;
+const msg=e=>{const m=(e&&e.message)||'Something went wrong. Please try again.';return /invalid login/i.test(m)?'Incorrect email or password.':m};
+
+/* ---- Provider 1: local (browser-only, PBKDF2-hashed) ---- */
+const L={
+async init(){},
+users:()=>rd(localStorage,UK)||{},
+async hash(p,salt){if(!window.crypto||!crypto.subtle)throw new Error('Secure hashing needs HTTPS or localhost. Open this page over https://.');const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:150000},k,256)))},
+start(k,rem){const s={k,t:b64(crypto.getRandomValues(new Uint8Array(24))),exp:Date.now()+(rem?30*864e5:12*36e5)};wr(rem?localStorage:sessionStorage,SK,s);rm(rem?sessionStorage:localStorage,SK);return{session:true}},
+async signUp(d){const us=L.users(),k=d.email.toLowerCase();if(us[k])throw new Error('An account with this email already exists. Please log in instead.');const salt=crypto.getRandomValues(new Uint8Array(16));us[k]={name:d.name,mobile:d.mobile,salt:b64(salt),hash:await L.hash(d.password,salt),at:Date.now()};wr(localStorage,UK,us);return L.start(k,true)},
+async signIn(e,p,rem){const k=e.toLowerCase(),u=L.users()[k],h=await L.hash(p,u?ub(u.salt):new Uint8Array(16));if(!u||h!==u.hash)throw new Error('Incorrect email or password.');return L.start(k,rem)},
+async session(){const s=rd(localStorage,SK)||rd(sessionStorage,SK);if(!s)return null;const u=L.users()[s.k];if(!u||s.exp<Date.now()){await L.signOut();return null}return{name:u.name,email:s.k}},
+async signOut(){rm(localStorage,SK);rm(sessionStorage,SK)},
+async forgot(d){const us=L.users(),u=us[d.email.toLowerCase()];if(!u||clean(u.mobile)!==clean(d.mobile))throw new Error('We could not verify those details. Check the email and mobile number you registered with.');const salt=crypto.getRandomValues(new Uint8Array(16));u.salt=b64(salt);u.hash=await L.hash(d.password,salt);wr(localStorage,UK,us)}
+};
+
+/* ---- Provider 2: Supabase (real server-side auth; bcrypt hashing, JWT sessions) ---- */
+const S={c:null,
+async init(){
+ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load the authentication library.'));document.head.appendChild(s)});
+ S.c=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+ S.c.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'&&cv!=='reset'){R.classList.add('lock');au.dataset.r='1';view('reset')}});
+ if(rd(localStorage,'as.nr')&&!rd(sessionStorage,'as.tmp'))await S.c.auth.signOut();
+},
+async session(){const{data}=await S.c.auth.getSession(),s=data.session;if(!s)return null;const m=s.user.user_metadata||{};return{name:m.full_name||s.user.email,email:s.user.email}},
+async signUp(d){const{data,error}=await S.c.auth.signUp({email:d.email,password:d.password,options:{data:{full_name:d.name,mobile:d.mobile}}});if(error)throw error;return{session:!!data.session}},
+async signIn(e,p,rem){const{error}=await S.c.auth.signInWithPassword({email:e,password:p});if(error)throw error;if(rem)rm(localStorage,'as.nr');else{wr(localStorage,'as.nr',1);wr(sessionStorage,'as.tmp',1)}},
+async signOut(){await S.c.auth.signOut();rm(localStorage,'as.nr')},
+async forgot(d){const{error}=await S.c.auth.resetPasswordForEmail(d.email,{redirectTo:location.href.split('#')[0]});if(error)throw error},
+async reset(p){const{error}=await S.c.auth.updateUser({password:p});if(error)throw error}
+};
+const P=(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY)?S:L;
+
+/* ---- UI ---- */
+let cv='login',fails=0,until=0;
+const fld=(id,l,t,ac,ph)=>'<div class="fd"><label for="'+id+'">'+l+'</label>'+(t==='password'?'<div class="pwr"><input id="'+id+'" type="password" autocomplete="'+ac+'"><button type="button" class="eye" data-eye="'+id+'" aria-label="Show or hide password">Show</button></div>':'<input id="'+id+'" type="'+t+'" autocomplete="'+ac+'" placeholder="'+(ph||'')+'">')+'<small class="er" id="'+id+'-e"></small></div>';
+const METER='<div class="sm"><i id="smi"></i></div><small class="mu" id="sl">Use 8+ characters with upper and lower case, a number and a symbol.</small>';
+const tabs=a=>'<div class="tabs"><button type="button" data-v="login" class="'+(a==='login'?'on':'')+'">Log in</button><button type="button" data-v="register" class="'+(a==='register'?'on':'')+'">Create account</button></div>';
+const AM='<div id="am" role="alert"></div>';
+const NOTE=()=>P===L?'<div class="note">Local mode: accounts are stored only in this browser. Add your Supabase details to enable real server-side authentication.</div>':'';
+const btn=t=>'<button class="b" id="go" data-l="'+t+'">'+t+'</button>';
+const V={
+login:()=>tabs('login')+'<h1>Welcome back</h1><p class="sb">Log in to your APIShield console.</p>'+AM+'<form novalidate>'+fld('f-e','Email address','email','email','name@company.com')+fld('f-p','Password','password','current-password')+'<div class="ar"><label class="ck"><input type="checkbox" id="f-r" checked> Remember me</label><button type="button" class="lk" data-v="forgot">Forgot password?</button></div>'+btn('Log in')+'</form><p class="sw">New to APIShield? <button type="button" class="lk" data-v="register">Create an account</button></p>'+NOTE(),
+register:()=>tabs('register')+'<h1>Create your account</h1><p class="sb">Start analysing your APIs in minutes.</p>'+AM+'<form novalidate>'+fld('f-n','Full name','text','name','Jane Doe')+fld('f-e','Email address','email','email','name@company.com')+fld('f-m','Mobile number','tel','tel','+91 98765 43210')+fld('f-p','Password','password','new-password')+METER+fld('f-c','Confirm password','password','new-password')+'<label class="ck"><input type="checkbox" id="f-t"> I agree to the Terms and Conditions</label><small class="er" id="f-t-e"></small><details class="tc"><summary>Read the Terms and Conditions</summary><p>By creating an account you agree to use APIShield only on APIs and systems you are authorised to test, and to keep your credentials confidential.</p></details>'+btn('Create account')+'</form><p class="sw">Already registered? <button type="button" class="lk" data-v="login">Log in</button></p>'+NOTE(),
+forgot:()=>'<button type="button" class="lk" data-v="login">&larr; Back to log in</button><h1 style="margin-top:14px">Reset your password</h1><p class="sb">'+(P===L?'Enter the email and mobile number you registered with, then choose a new password.':'Enter your email and we will send you a reset link.')+'</p>'+AM+'<form novalidate>'+fld('f-e','Email address','email','email','name@company.com')+(P===L?fld('f-m','Mobile number','tel','tel','+91 98765 43210')+fld('f-p','New password','password','new-password')+METER+fld('f-c','Confirm new password','password','new-password'):'')+btn(P===L?'Reset password':'Send reset link')+'</form>',
+reset:()=>'<h1>Choose a new password</h1><p class="sb">Enter a strong password for your account.</p>'+AM+'<form novalidate>'+fld('f-p','New password','password','new-password')+METER+fld('f-c','Confirm new password','password','new-password')+btn('Update password')+'</form>'
+};
+function view(n,note){cv=n;q('#ac').innerHTML=V[n]();if(note)show(note,true)}
+function show(t,ok){const a=q('#am');if(a){a.textContent=t;a.className=ok?'ok':''}}
+function meter(p){const s=score(p),i=q('#smi');if(!i)return;i.style.width=(p?s*20:0)+'%';i.style.background=['#ff4d6a','#ff4d6a','#ffb020','#d9d84a','#2ee59d','#2ee59d'][s];q('#sl').textContent=p?['Too weak','Weak','Fair','Good','Strong','Strong'][s]+(s<5?': needs 8+ characters, upper and lower case, a number and a symbol.':''):'Use 8+ characters with upper and lower case, a number and a symbol.'}
+
+function enter(s){
+ q('#who').textContent=s.name||s.email;R.classList.remove('lock');au.dataset.r='1';
+ const u=CFG.POST_LOGIN_URL;
+ if(u){try{if(new URL(u,location.href).href.split('#')[0]!==location.href.split('#')[0]){location.replace(u);return}}catch(x){}}
+ scrollTo(0,0);window.dispatchEvent(new Event('resize'));
+}
+function leave(){R.classList.add('lock');au.dataset.r='1';view('login')}
+
+au.addEventListener('click',e=>{
+ const b=e.target.closest('[data-v],[data-eye]');if(!b)return;
+ if(b.dataset.v){view(b.dataset.v);const f=q('#ac input:not([type=checkbox])');if(f)f.focus()}
+ else{const i=q('#'+b.dataset.eye),h=i.type==='password';i.type=h?'text':'password';b.textContent=h?'Hide':'Show'}
+});
+au.addEventListener('input',e=>{
+ const t=e.target;if(t.id==='f-p'&&q('#smi'))meter(t.value);
+ t.removeAttribute('aria-invalid');const x=q('#'+t.id+'-e');if(x)x.textContent='';
+});
+au.addEventListener('submit',async e=>{
+ e.preventDefault();
+ au.querySelectorAll('.er').forEach(x=>x.textContent='');au.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));show('');
+ const v=id=>q('#'+id)?q('#'+id).value.trim():'',pw=id=>q('#'+id)?q('#'+id).value:'';
+ let ok=true;const bad=(id,m)=>{if(ok)q('#'+id).focus();ok=false;q('#'+id).setAttribute('aria-invalid','true');q('#'+id+'-e').textContent=m};
+ const cE=()=>{if(!v('f-e'))bad('f-e','Enter your email address.');else if(!EM.test(v('f-e')))bad('f-e','Enter a valid email address, like name@company.com.')};
+ const cM=()=>{if(!v('f-m'))bad('f-m','Enter your mobile number.');else if(!MB.test(clean(v('f-m'))))bad('f-m','Enter a valid mobile number (10 to 14 digits, optional + country code).')};
+ const cP=()=>{if(score(pw('f-p'))<5)bad('f-p','Use 8+ characters with upper and lower case letters, a number and a symbol.');if(pw('f-c')!==pw('f-p'))bad('f-c','Passwords do not match.')};
+ if(cv==='login'){cE();if(!pw('f-p'))bad('f-p','Enter your password.')}
+ else if(cv==='register'){if(v('f-n').length<2)bad('f-n','Enter your full name.');cE();cM();cP();if(!q('#f-t').checked)bad('f-t','You must accept the Terms and Conditions.')}
+ else if(cv==='forgot'){cE();if(P===L){cM();cP()}}
+ else cP();
+ if(!ok)return;
+ if(cv==='login'&&Date.now()<until){show('Too many failed attempts. Try again in '+Math.ceil((until-Date.now())/1000)+' seconds.');return}
+ const bt=q('#go');bt.disabled=true;bt.textContent='Please wait…';
+ try{
+  if(cv==='login'){await P.signIn(v('f-e'),pw('f-p'),q('#f-r').checked);fails=0;enter(await P.session())}
+  else if(cv==='register'){const r=await P.signUp({name:v('f-n'),email:v('f-e'),mobile:clean(v('f-m')),password:pw('f-p')});if(r.session)enter(await P.session());else view('login','Account created. Check your email to confirm your address, then log in.')}
+  else if(cv==='forgot'){await P.forgot({email:v('f-e'),mobile:v('f-m'),password:pw('f-p')});if(P===L)view('login','Password updated. You can now log in.');else{show('If an account exists for that email, a reset link is on its way.',true);bt.disabled=false;bt.textContent=bt.dataset.l}}
+  else{await P.reset(pw('f-p'));history.replaceState(null,'',location.pathname+location.search);enter(await P.session())}
+ }catch(x){
+  if(cv==='login'&&++fails>=5){until=Date.now()+30000;fails=0}
+  show(msg(x));const b=q('#go');if(b){b.disabled=false;b.textContent=b.dataset.l}
+ }
+});
+q('#lo').addEventListener('click',async()=>{try{await P.signOut()}catch(x){}leave()});
+addEventListener('storage',e=>{if(e.key===SK&&!e.newValue&&!R.classList.contains('lock'))leave()});
+
+(async()=>{
+ try{
+  await P.init();
+  if(/type=recovery/.test(location.hash)){R.classList.add('lock');au.dataset.r='1';view('reset');return}
+  const s=await P.session();s?enter(s):leave();
+ }catch(x){leave();show(msg(x))}
+})();
+})();
+</script></body></html>
